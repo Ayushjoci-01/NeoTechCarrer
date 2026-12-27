@@ -168,7 +168,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const unsub = onSnapshot(
       collection(db, "jobs"),
       (snap) => {
-        if (snap.empty) return;
+        if (snap.empty && snap.metadata.fromCache) return;
         const remoteJobs = snap.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<Job, "id">) }))
           .sort((a, b) => {
@@ -236,7 +236,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     const unsub = onSnapshot(
       collection(db, "notices"),
       (snap) => {
-        if (snap.empty) return;
+        if (snap.empty && snap.metadata.fromCache) return;
         const remoteNotices = snap.docs
           .map((d) => ({ id: d.id, ...(d.data() as Omit<Notice, "id">) }))
           .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
@@ -886,7 +886,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
       if (auth.currentUser) {
         const { id: _ignore, ...data } = newNotice;
-        setDoc(doc(db, "notices", id), data).catch(() => {});
+        setDoc(doc(db, "notices", id), data).catch((err) => {
+          console.error("[Firestore createNotice error]", err);
+          notify("Notice saved locally, but Firestore sync failed. Check Firestore Rules.", "error");
+        });
       }
 
       notify(`Notice "${newNotice.title}" published!`, "success");
