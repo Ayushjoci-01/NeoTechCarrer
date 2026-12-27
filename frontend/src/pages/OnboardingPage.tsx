@@ -139,8 +139,20 @@ export function OnboardingPage() {
     e?.preventDefault();
     setError("");
 
-    if (skills.length === 0 || !fullName.trim() || !phone.trim() || !headline.trim()) {
+    const cleanName = fullName.trim();
+    const cleanPhone = phone.replace(/\D/g, "");
+    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
+
+    if (skills.length === 0 || !cleanName || !cleanPhone || !headline.trim()) {
       setError(t.errSkillsProfile);
+      return;
+    }
+    if (!nameRegex.test(cleanName)) {
+      setError("Please enter a valid full name (letters only, at least 2 characters).");
+      return;
+    }
+    if (!/^\d{10}$/.test(cleanPhone)) {
+      setError("Please enter a valid 10-digit mobile number.");
       return;
     }
 
@@ -155,8 +167,8 @@ export function OnboardingPage() {
         jobTypes,
         jobTitles,
         skills,
-        fullName: fullName.trim(),
-        phone: phone.trim(),
+        fullName: cleanName,
+        phone: cleanPhone,
         headline: headline.trim(),
         experienceYears: experienceYears.trim() || "0",
         qualification,
@@ -633,9 +645,11 @@ export function OnboardingPage() {
                   <input
                     required
                     type="tel"
+                    inputMode="numeric"
+                    maxLength={10}
                     value={phone}
-                    onChange={(e) => setPhone(e.target.value)}
-                    placeholder="+91 98765 43210"
+                    onChange={(e) => setPhone(e.target.value.replace(/\D/g, "").slice(0, 10))}
+                    placeholder="10-digit mobile number"
                     className="w-full rounded-xl border border-white/12 bg-[#080B16]/80 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#22D3EE]/60 focus:outline-none"
                   />
                 </div>

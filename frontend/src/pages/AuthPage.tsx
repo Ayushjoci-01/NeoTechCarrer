@@ -82,12 +82,16 @@ export function AuthPage() {
     e.preventDefault();
     setError("");
 
-    if (mode === "signup" && name.trim().length < 2) {
-      setError("Please enter your full name.");
+    const cleanName = name.trim();
+    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
+    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+
+    if (mode === "signup" && !nameRegex.test(cleanName)) {
+      setError("Please enter a valid full name (letters only, at least 2 characters).");
       return;
     }
-    if (!email.includes("@")) {
-      setError("Please enter a valid email address.");
+    if (!gmailRegex.test(email.trim())) {
+      setError("Please enter a valid @gmail.com email address.");
       return;
     }
     if (password.length < 6) {
@@ -232,7 +236,7 @@ export function AuthPage() {
               type="email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="you@neotech.app"
+              placeholder="yourname@gmail.com"
               className="w-full rounded-xl border border-white/12 bg-[#080B16]/75 px-3.5 py-2.5 text-sm text-white placeholder:text-slate-500 focus:border-[#22D3EE]/60 focus:outline-none"
             />
           </div>

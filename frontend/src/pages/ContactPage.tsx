@@ -11,7 +11,17 @@ export function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    if (!name.trim() || !email.includes("@") || message.trim().length < 5) {
+    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
+    const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
+    if (!nameRegex.test(name.trim())) {
+      notify("Please enter a valid name (letters only, at least 2 characters).", "error");
+      return;
+    }
+    if (!gmailRegex.test(email.trim())) {
+      notify("Please enter a valid @gmail.com email address.", "error");
+      return;
+    }
+    if (message.trim().length < 5) {
       notify("Please complete all fields accurately.", "error");
       return;
     }
@@ -52,7 +62,7 @@ export function ContactPage() {
           </div>
           <div>
             <label className="block text-xs text-slate-300 mb-1.5">Email Address</label>
-            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-white/12 bg-[#080B16]/75 px-3.5 py-2.5 text-sm focus:border-[#22D3EE]/60 focus:outline-none" placeholder="you@example.com" />
+            <input required type="email" value={email} onChange={(e) => setEmail(e.target.value)} className="w-full rounded-xl border border-white/12 bg-[#080B16]/75 px-3.5 py-2.5 text-sm focus:border-[#22D3EE]/60 focus:outline-none" placeholder="yourname@gmail.com" />
           </div>
           <div>
             <label className="block text-xs text-slate-300 mb-1.5">Message</label>
