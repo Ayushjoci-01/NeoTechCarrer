@@ -61,8 +61,14 @@ function RecruiterRoute({ children }: { children: React.ReactNode }) {
   return <>{children}</>;
 }
 
-function AuthRoute({ children }: { children: React.ReactNode }) {
-  const { user, authReady } = useApp();
+function AuthRoute({
+  children,
+  requireProfile = false,
+}: {
+  children: React.ReactNode;
+  requireProfile?: boolean;
+}) {
+  const { user, authReady, seekerPreferencesMap } = useApp();
   const location = useLocation();
   if (!authReady) {
     return (
@@ -73,6 +79,12 @@ function AuthRoute({ children }: { children: React.ReactNode }) {
   }
   if (!user) {
     return <Navigate to="/login" state={{ from: location.pathname }} replace />;
+  }
+  const hasProfile =
+    user.role === "recruiter" ||
+    Boolean(user.onboardingCompleted || user.preferences || seekerPreferencesMap[user.id]);
+  if (requireProfile && !hasProfile) {
+    return <Navigate to="/onboarding" state={{ from: location.pathname }} replace />;
   }
   return <>{children}</>;
 }
@@ -95,8 +107,8 @@ function AnimatedRoutes() {
       >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
-          <Route path="/jobs" element={<AuthRoute><ExploreJobsPage /></AuthRoute>} />
-          <Route path="/jobs/:id" element={<AuthRoute><JobDetailsPage /></AuthRoute>} />
+          <Route path="/jobs" element={<AuthRoute requireProfile><ExploreJobsPage /></AuthRoute>} />
+          <Route path="/jobs/:id" element={<AuthRoute requireProfile><JobDetailsPage /></AuthRoute>} />
           <Route path="/candidates" element={<Navigate to="/jobs" replace />} />
           <Route path="/candidates/:id" element={<Navigate to="/jobs" replace />} />
           <Route path="/login" element={<AuthPage />} />
@@ -119,8 +131,8 @@ function AnimatedRoutes() {
             }
           />
           <Route path="/dashboard/recruiter" element={<Navigate to="/admin" replace />} />
-          <Route path="/dashboard/seeker" element={<AuthRoute><JobSeekerDashboardPage /></AuthRoute>} />
-          <Route path="/saved" element={<AuthRoute><SavedJobsPage /></AuthRoute>} />
+          <Route path="/dashboard/seeker" element={<AuthRoute requireProfile><JobSeekerDashboardPage /></AuthRoute>} />
+          <Route path="/saved" element={<AuthRoute requireProfile><SavedJobsPage /></AuthRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />

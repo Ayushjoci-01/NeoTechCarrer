@@ -182,7 +182,7 @@ export function OnboardingPage() {
         portfolioUrl: normalizeExternalUrl(portfolioUrl) || portfolioUrl.trim(),
       };
       await saveSeekerPreferences(payload);
-      navigate("/profile", { replace: true });
+      navigate("/jobs", { replace: true });
     } finally {
       setSaving(false);
     }
