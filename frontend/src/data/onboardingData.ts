@@ -190,7 +190,7 @@ export const ONBOARDING_COPY: Record<
     errSalary: "Please enter your minimum base salary.",
     errJobType: "Please select at least one job type.",
     errJobTitle: "Please select or add at least one job title.",
-    errSkillsProfile: "Please add at least one skill, your full name, phone, and headline.",
+    errSkillsProfile: "Please enter your full name, phone, and headline.",
   },
   hi: {
     stepOf: "चरण",
@@ -245,6 +245,6 @@ export const ONBOARDING_COPY: Record<
     errSalary: "कृपया अपनी न्यूनतम सैलरी दर्ज करें।",
     errJobType: "कृपया कम से कम एक जॉब प्रकार चुनें।",
     errJobTitle: "कृपया कम से कम एक जॉब टाइटल चुनें या जोड़ें।",
-    errSkillsProfile: "कृपया कम से कम एक स्किल, पूरा नाम, फ़ोन नंबर और हेडलाइन भरें।",
+    errSkillsProfile: "कृपया पूरा नाम, फ़ोन नंबर और हेडलाइन भरें।",
   },
 };

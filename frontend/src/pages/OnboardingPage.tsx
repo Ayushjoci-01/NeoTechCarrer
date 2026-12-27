@@ -143,7 +143,7 @@ export function OnboardingPage() {
     const cleanPhone = phone.replace(/\D/g, "");
     const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
 
-    if (skills.length === 0 || !cleanName || !cleanPhone || !headline.trim()) {
+    if (!cleanName || !cleanPhone || !headline.trim()) {
       setError(t.errSkillsProfile);
       return;
     }
