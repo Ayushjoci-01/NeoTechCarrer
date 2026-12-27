@@ -3,7 +3,7 @@ import { Link, useNavigate, useParams } from "react-router-dom";
 import { ArrowLeft, Bookmark, Briefcase, CheckCircle2, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { getDaysLeftInfo, getHostnameLabel, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, getHostnameLabel, normalizeExternalUrl } from "../lib/url";
 
 export function JobDetailsPage() {
   const { id } = useParams();
@@ -129,7 +129,11 @@ export function JobDetailsPage() {
           <div className="rounded-2xl bg-white/5 border border-white/8 p-3.5">
             <div className="text-[11px] uppercase tracking-wider text-slate-400">Application Deadline</div>
             <div className="mt-1 text-sm font-semibold flex items-center gap-1.5">
-              <Clock className="h-3.5 w-3.5 text-[#EC4899]" /> {getDaysLeftInfo(job.deadlineDate).label}
+              <Clock className="h-3.5 w-3.5 text-[#EC4899]" />
+              <span>
+                {getDaysLeftInfo(job.deadlineDate).label}
+                {formatDeadlineDate(job.deadlineDate) ? ` · ${formatDeadlineDate(job.deadlineDate)}` : ""}
+              </span>
             </div>
           </div>
           {job.officeLocation && (

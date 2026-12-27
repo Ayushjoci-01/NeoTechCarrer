@@ -3,7 +3,7 @@ import { Link } from "react-router-dom";
 import { ArrowUpRight, Bookmark, CheckCircle2, Clock, ExternalLink, MapPin, Trash2 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 
 export function SavedJobsPage() {
   const { jobs, savedJobIds, appliedJobIds, toggleSaveJob, swipeJob } = useApp();
@@ -51,7 +51,9 @@ export function SavedJobsPage() {
                     />
                     <div className="flex flex-wrap justify-end gap-1.5">
                       <span className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] text-slate-200 inline-flex items-center gap-1">
-                        <Clock className="h-3 w-3 text-[#EC4899]" /> {getDaysLeftInfo(job.deadlineDate).label}
+                        <Clock className="h-3 w-3 text-[#EC4899]" />
+                        {getDaysLeftInfo(job.deadlineDate).label}
+                        {formatDeadlineDate(job.deadlineDate) ? ` (${formatDeadlineDate(job.deadlineDate)})` : ""}
                       </span>
                       <span className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-2.5 py-0.5 text-xs font-bold text-cyan-200">
                         {job.matchPercentage}% Match

@@ -58,6 +58,16 @@ function parseDeadlineDate(raw?: string | null): Date | null {
   return parsed;
 }
 
+export function formatDeadlineDate(deadlineDate?: string | null): string {
+  const target = parseDeadlineDate(deadlineDate);
+  if (!target || Number.isNaN(target.getTime())) return "";
+  return target.toLocaleDateString("en-IN", {
+    day: "numeric",
+    month: "short",
+    year: "numeric",
+  });
+}
+
 export function getDaysLeftInfo(deadlineDate?: string | null): {
   label: string;
   daysLeft: number | null;

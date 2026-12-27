@@ -23,7 +23,7 @@ import {
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
 import { QUALIFICATION_OPTIONS } from "../data/onboardingData";
-import { getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
 const JOB_SECTIONS = ["All", "Full-time", "Part-time", "Internship", "Job Portal", "Government Job"] as const;
@@ -147,7 +147,10 @@ function DraggableJobCard({
             <div className="text-sm font-bold text-white truncate">{job.company}</div>
             <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
               <Clock className="h-3 w-3 shrink-0" />
-              <span>{getDaysLeftInfo(job.deadlineDate).label}</span>
+              <span>
+                {getDaysLeftInfo(job.deadlineDate).label}
+                {formatDeadlineDate(job.deadlineDate) ? ` (${formatDeadlineDate(job.deadlineDate)})` : ""}
+              </span>
               <span>·</span>
               <span className={job.jobCategory === "Government Job" ? "text-amber-300 font-semibold" : "text-cyan-300"}>
                 {job.jobCategory || "Job Portal"}
