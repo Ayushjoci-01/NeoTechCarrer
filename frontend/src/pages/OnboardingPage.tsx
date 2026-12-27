@@ -141,9 +141,14 @@ export function OnboardingPage() {
 
     const cleanName = fullName.trim();
     const cleanPhone = phone.replace(/\D/g, "");
+    const cleanHeadline = headline.trim() || jobTitles[0] || "Job Seeker";
+    const finalSkills =
+      customSkill.trim() && !skills.includes(customSkill.trim())
+        ? [...skills, customSkill.trim()]
+        : skills;
     const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
 
-    if (!cleanName || !cleanPhone || !headline.trim()) {
+    if (!cleanName || !cleanPhone) {
       setError(t.errSkillsProfile);
       return;
     }
@@ -166,10 +171,10 @@ export function OnboardingPage() {
         payPeriod,
         jobTypes,
         jobTitles,
-        skills,
+        skills: finalSkills,
         fullName: cleanName,
         phone: cleanPhone,
-        headline: headline.trim(),
+        headline: cleanHeadline,
         experienceYears: experienceYears.trim() || "0",
         qualification,
         education: education.trim(),
