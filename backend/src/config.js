@@ -4,10 +4,23 @@ import { createClient } from "@supabase/supabase-js";
 dotenv.config();
 
 export const PORT = Number(process.env.PORT || 4000);
-export const FRONTEND_ORIGIN = (process.env.FRONTEND_ORIGIN || "http://localhost:5173")
-  .split(",")
-  .map((s) => s.trim())
-  .filter(Boolean);
+const vercelOrigins = [
+  process.env.VERCEL_URL,
+  process.env.VERCEL_BRANCH_URL,
+  process.env.VERCEL_PROJECT_PRODUCTION_URL,
+]
+  .filter(Boolean)
+  .map((host) => `https://${host.trim()}`);
+
+export const FRONTEND_ORIGIN = Array.from(
+  new Set([
+    ...(process.env.FRONTEND_ORIGIN || "http://localhost:5173")
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean),
+    ...vercelOrigins,
+  ])
+);
 
 export const SUPABASE_URL = (process.env.SUPABASE_URL || "").trim();
 export const SUPABASE_SERVICE_ROLE_KEY = (process.env.SUPABASE_SERVICE_ROLE_KEY || "").trim();
