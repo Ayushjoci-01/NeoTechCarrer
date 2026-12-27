@@ -26,8 +26,36 @@ export function getHostnameLabel(raw?: string | null): string {
 
 export function daysFromNowIso(days: number): string {
   const d = new Date();
+  d.setHours(0, 0, 0, 0);
   d.setDate(d.getDate() + days);
-  return d.toISOString().slice(0, 10);
+  const year = d.getFullYear();
+  const month = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${year}-${month}-${day}`;
+}
+
+function parseDeadlineDate(raw?: string | null): Date | null {
+  const trimmed = (raw || "").trim();
+  if (!trimmed) return null;
+
+  // YYYY-MM-DD or YYYY/MM/DD
+  const isoMatch = trimmed.match(/^(\d{4})[-/](\d{1,2})[-/](\d{1,2})$/);
+  if (isoMatch) {
+    const [, y, m, d] = isoMatch;
+    return new Date(Number(y), Number(m) - 1, Number(d));
+  }
+
+  // DD-MM-YYYY or DD/MM/YYYY
+  const dmyMatch = trimmed.match(/^(\d{1,2})[-/](\d{1,2})[-/](\d{4})$/);
+  if (dmyMatch) {
+    const [, d, m, y] = dmyMatch;
+    return new Date(Number(y), Number(m) - 1, Number(d));
+  }
+
+  const parsed = new Date(trimmed);
+  if (Number.isNaN(parsed.getTime())) return null;
+  parsed.setHours(0, 0, 0, 0);
+  return parsed;
 }
 
 export function getDaysLeftInfo(deadlineDate?: string | null): {
@@ -41,8 +69,8 @@ export function getDaysLeftInfo(deadlineDate?: string | null): {
   }
   const today = new Date();
   today.setHours(0, 0, 0, 0);
-  const target = new Date(`${deadlineDate}T00:00:00`);
-  if (Number.isNaN(target.getTime())) {
+  const target = parseDeadlineDate(deadlineDate);
+  if (!target || Number.isNaN(target.getTime())) {
     return { label: "Open", daysLeft: null, urgent: false, expired: false };
   }
   const diffDays = Math.ceil((target.getTime() - today.getTime()) / (1000 * 60 * 60 * 24));

@@ -67,12 +67,12 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
     if (rawMode.includes("hybrid")) workMode = "Hybrid";
     else if (rawMode.includes("site")) workMode = "On-site";
 
-    const daysVal = Number(get(["deadlinedays", "daysleft"]));
+    const rawDaysStr = get(["deadlinedays", "daysleft"]);
+    const daysVal = rawDaysStr === "" ? NaN : Number(rawDaysStr);
     const rawDeadline = get(["deadlinedate", "deadline"]);
-    const deadlineDate =
-      rawDeadline && /^\d{4}-\d{2}-\d{2}$/.test(rawDeadline)
-        ? rawDeadline
-        : daysFromNowIso(Number.isFinite(daysVal) && daysVal > 0 ? daysVal : 15);
+    const deadlineDate = rawDeadline
+      ? rawDeadline
+      : daysFromNowIso(Number.isFinite(daysVal) ? daysVal : 15);
 
     const requiredSkill = get(["requiredskill", "primaryskill"]);
     const masterSkill = get(["masterskill", "coreskill"]);
