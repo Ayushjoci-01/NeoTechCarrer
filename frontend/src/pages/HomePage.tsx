@@ -5,8 +5,6 @@ import {
   ArrowRight,
   Bookmark,
   CheckCircle2,
-  ChevronLeft,
-  ChevronRight,
   Flame,
   Heart,
   MapPin,
@@ -557,45 +555,6 @@ export function HomePage() {
             </AnimatePresence>
             )}
           </TiltCard>
-
-          {/* Trending Domain Dots & Controls — cleanly spaced below deck */}
-          {trendingJobs.length > 1 && (
-            <div className="mt-12 flex items-center gap-3 z-20">
-              <button
-                type="button"
-                aria-label="Previous trending job"
-                onClick={() => setActiveIdx((prev) => (prev - 1 + trendingJobs.length) % trendingJobs.length)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white hover:scale-105 transition"
-              >
-                <ChevronLeft className="h-4 w-4" />
-              </button>
-
-              <div className="flex items-center gap-1.5">
-                {trendingJobs.map((job, idx) => (
-                  <button
-                    key={job.id}
-                    type="button"
-                    aria-label={`Show ${job.title} job`}
-                    onClick={() => setActiveIdx(idx)}
-                    className={`h-2 rounded-full transition-all duration-300 ${
-                      idx === activeIdx
-                        ? "w-7 gradient-bg shadow-[0_0_10px_rgba(236,72,153,0.5)]"
-                        : "w-2 bg-white/25 hover:bg-white/45"
-                    }`}
-                  />
-                ))}
-              </div>
-
-              <button
-                type="button"
-                aria-label="Next trending job"
-                onClick={() => setActiveIdx((prev) => (prev + 1) % trendingJobs.length)}
-                className="inline-flex h-8 w-8 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:bg-white/10 hover:text-white hover:scale-105 transition"
-              >
-                <ChevronRight className="h-4 w-4" />
-              </button>
-            </div>
-          )}
         </motion.div>
       </section>
 
