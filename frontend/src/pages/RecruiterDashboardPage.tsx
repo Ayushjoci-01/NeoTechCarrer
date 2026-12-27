@@ -37,6 +37,7 @@ export function RecruiterDashboardPage() {
   const [showModal, setShowModal] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [successBanner, setSuccessBanner] = useState<string>("");
+  const [publishPopup, setPublishPopup] = useState<{ title: string; detail: string } | null>(null);
 
   // CSV Upload & Select state
   const csvInputRef = useRef<HTMLInputElement>(null);
@@ -205,7 +206,11 @@ export function RecruiterDashboardPage() {
       setSuccessBanner(`Job "${payload.title}" updated successfully!`);
     } else {
       createJob(payload);
-      setSuccessBanner(`Job Creation Successful! "${payload.title}" at ${payload.company} is now live.`);
+      setSuccessBanner(`Job Publish Successful! "${payload.title}" at ${payload.company} is now live.`);
+      setPublishPopup({
+        title: "Job Publish Successful!",
+        detail: `"${payload.title}" at ${payload.company} is now live for job seekers.`,
+      });
     }
 
     setShowModal(false);
@@ -242,7 +247,11 @@ export function RecruiterDashboardPage() {
       if (row) createJob(row);
     });
     notify(`Published ${selectedCsvRows.length} jobs from CSV!`, "success");
-    setSuccessBanner(`Job Creation Successful! Published ${selectedCsvRows.length} jobs from CSV.`);
+    setSuccessBanner(`Job Publish Successful! Published ${selectedCsvRows.length} jobs from CSV.`);
+    setPublishPopup({
+      title: "Job Publish Successful!",
+      detail: `${selectedCsvRows.length} job${selectedCsvRows.length > 1 ? "s" : ""} from your CSV are now live for job seekers.`,
+    });
     setCsvPreview([]);
     setSelectedCsvRows([]);
     if (csvInputRef.current) csvInputRef.current.value = "";
@@ -993,6 +1002,45 @@ export function RecruiterDashboardPage() {
                   <Check className="h-4 w-4" /> {editingId ? "Save Changes" : "Publish Job"}
                 </button>
               </div>
+            </div>
+          </div>,
+          document.body
+        )}
+
+      {/* Job Publish Successful Popup */}
+      {publishPopup &&
+        createPortal(
+          <div
+            className="fixed inset-0 z-[1000] flex items-center justify-center bg-black/75 backdrop-blur-md p-4"
+            onClick={() => setPublishPopup(null)}
+          >
+            <div
+              className="glass-card relative w-full max-w-md rounded-3xl border border-emerald-400/40 bg-[#0D1122] p-7 text-center shadow-2xl"
+              onClick={(e) => e.stopPropagation()}
+            >
+              <button
+                type="button"
+                onClick={() => setPublishPopup(null)}
+                aria-label="Close popup"
+                className="absolute right-4 top-4 rounded-full border border-white/10 bg-white/5 p-1.5 text-slate-400 hover:bg-white/10 hover:text-white transition"
+              >
+                <X className="h-4 w-4" />
+              </button>
+
+              <div className="mx-auto mb-4 flex h-16 w-16 items-center justify-center rounded-full bg-emerald-500/20 border border-emerald-400/40 shadow-[0_0_30px_rgba(16,185,129,0.35)]">
+                <CheckCircle2 className="h-9 w-9 text-emerald-400" />
+              </div>
+
+              <h3 className="text-xl font-extrabold text-white">{publishPopup.title}</h3>
+              <p className="mt-2 text-sm text-slate-300 leading-relaxed">{publishPopup.detail}</p>
+
+              <button
+                type="button"
+                onClick={() => setPublishPopup(null)}
+                className="mt-6 w-full gradient-bg neon-glow-purple rounded-full py-2.5 text-sm font-semibold text-white hover:opacity-95 transition"
+              >
+                Done
+              </button>
             </div>
           </div>,
           document.body
