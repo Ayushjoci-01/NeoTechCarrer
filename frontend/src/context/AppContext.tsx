@@ -169,7 +169,13 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       collection(db, "jobs"),
       (snap) => {
         if (snap.empty) return;
-        const remoteJobs = snap.docs.map((d) => ({ id: d.id, ...(d.data() as Omit<Job, "id">) }));
+        const remoteJobs = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<Job, "id">) }))
+          .sort((a, b) => {
+            const aTime = (a as Job & { createdAt?: string }).createdAt || "";
+            const bTime = (b as Job & { createdAt?: string }).createdAt || "";
+            return bTime.localeCompare(aTime);
+          });
         const expiredJobs = remoteJobs.filter(isJobExpired);
         const activeJobs = remoteJobs.filter((j) => !isJobExpired(j));
         const activeSet = new Set(activeJobs.map((j) => j.id));
@@ -538,7 +544,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const createJob = useCallback(
     (payload: Omit<Job, "id" | "postedAt" | "applicants" | "matchPercentage">): Job => {
-      const id = `job-${Date.now()}`;
+      const id = `job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const newJob: Job = {
         ...payload,
         id,
@@ -548,15 +554,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       };
       setState((prev) => ({ ...prev, jobs: [newJob, ...prev.jobs] }));
 
-      // Persist to Firestore if authenticated
+      // Persist to Firestore if authenticated so every registered user receives it in real time
       if (auth.currentUser) {
         const { id: _ignore, ...data } = newJob;
         setDoc(doc(db, "jobs", id), {
           ...data,
           createdBy: auth.currentUser.uid,
           createdAt: new Date().toISOString(),
-        }).catch(() => {
-          // keep local copy if Firestore rules aren't configured yet
+        }).catch((err) => {
+          console.error("[Firestore createJob error]", err);
+          notify("Saved locally, but Firestore sync failed. Check Firebase Firestore Rules.", "error");
         });
       }
 
