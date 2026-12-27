@@ -25,8 +25,11 @@ function readableFirebaseError(err: unknown): string {
   if (msg.includes("auth/popup-closed-by-user")) {
     return "Google sign-in popup was closed before finishing.";
   }
-  if (msg.includes("auth/invalid-credential") || msg.includes("auth/wrong-password")) {
-    return "Incorrect email or password in Firebase Auth. If you haven't created an Email/Password login yet, switch to Sign Up above or click Continue with Google.";
+  if (msg.includes("auth/invalid-credential") || msg.includes("auth/wrong-password") || msg.includes("auth/user-not-found")) {
+    return "Incorrect email or password, or no Email/Password account exists yet. Click 'Continue with Google' above, 'Create Account (Sign Up)', or 'Reset Password'.";
+  }
+  if (msg.includes("auth/too-many-requests")) {
+    return "Too many failed attempts. Please wait a moment, reset your password, or click 'Continue with Google'.";
   }
   if (msg.includes("auth/email-already-in-use")) {
     return "An account with this email already exists. Try signing in instead.";
@@ -52,6 +55,7 @@ export function AuthPage() {
   const [showPassword, setShowPassword] = useState(false);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
+  const [infoMsg, setInfoMsg] = useState("");
   const fromPath = (location.state as { from?: string } | null)?.from || "";
   const redirectTarget = (session: UserSession) => {
     if (session.role === "recruiter") return "/admin";
@@ -81,6 +85,7 @@ export function AuthPage() {
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError("");
+    setInfoMsg("");
 
     const cleanName = name.trim();
     const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
@@ -242,7 +247,32 @@ export function AuthPage() {
           </div>
 
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Password</label>
+            <div className="flex items-center justify-between mb-1.5">
+              <label className="block text-xs font-medium text-slate-300">Password</label>
+              {mode === "login" && (
+                <button
+                  type="button"
+                  onClick={async () => {
+                    setError("");
+                    setInfoMsg("");
+                    const cleanEmail = email.trim().toLowerCase();
+                    if (!/^[a-zA-Z0-9._%+-]+@gmail\.com$/i.test(cleanEmail)) {
+                      setError("Enter your @gmail.com address above first, then click Forgot password.");
+                      return;
+                    }
+                    try {
+                      await sendResetEmail(cleanEmail);
+                      setInfoMsg(`Password reset link sent to ${cleanEmail}. Check your inbox or spam folder.`);
+                    } catch (e) {
+                      setError(readableFirebaseError(e));
+                    }
+                  }}
+                  className="text-[11px] font-medium text-[#22D3EE] hover:underline"
+                >
+                  Forgot password?
+                </button>
+              )}
+            </div>
             <div className="relative">
               <input
                 type={showPassword ? "text" : "password"}
@@ -263,6 +293,12 @@ export function AuthPage() {
             </div>
           </div>
 
+          {infoMsg && (
+            <div className="rounded-xl border border-emerald-400/35 bg-emerald-500/12 px-3.5 py-2.5 text-xs text-emerald-200">
+              {infoMsg}
+            </div>
+          )}
+
           {error && (
             <div className="rounded-xl border border-rose-400/35 bg-rose-500/12 px-3.5 py-2.5 text-xs text-rose-200 space-y-2">
               <div>{error}</div>
@@ -273,6 +309,7 @@ export function AuthPage() {
                     onClick={() => {
                       setMode("signup");
                       setError("");
+                      setInfoMsg("");
                     }}
                     className="font-semibold text-[#22D3EE] hover:underline"
                   >
@@ -281,8 +318,12 @@ export function AuthPage() {
                   <button
                     type="button"
                     onClick={async () => {
+                      setError("");
+                      setInfoMsg("");
                       try {
-                        await sendResetEmail(email);
+                        const cleanEmail = email.trim().toLowerCase();
+                        await sendResetEmail(cleanEmail);
+                        setInfoMsg(`Password reset link sent to ${cleanEmail}. Check your inbox or spam folder.`);
                       } catch (e) {
                         setError(readableFirebaseError(e));
                       }

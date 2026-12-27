@@ -217,10 +217,39 @@ export function HomePage() {
   const [activeIdx, setActiveIdx] = useState(0);
   const [isPaused, setIsPaused] = useState(false);
 
-  // Show only jobs published by the admin (no extra hardcoded jobs)
+  // Show admin-published jobs when available; otherwise show rough sample cards so visitors see how job cards look
+  const isSamplePreview = useMemo(() => jobs.filter((j) => j.status !== "closed").length === 0, [jobs]);
+
   const trendingJobs = useMemo(() => {
     const active = jobs.filter((j) => j.status !== "closed");
-    if (active.length === 0) return [];
+    if (active.length === 0) {
+      return RAW_TRENDING_SHOWCASE.slice(0, 4).map((s) => ({
+        id: s.id,
+        title: s.title,
+        company: s.company,
+        logoInitials: s.logoInitials,
+        companyImageUrl: undefined,
+        location: s.location,
+        workMode: s.workMode as "Remote" | "Hybrid" | "On-site",
+        jobCategory: "Job Portal" as const,
+        employmentType: s.employmentType as "Full-time" | "Part-time" | "Internship" | "Contract",
+        qualification: s.domain,
+        salaryRange: s.salaryRange,
+        experience: "1–3 yrs",
+        deadlineDate: undefined,
+        skills: s.skills,
+        shortDescription: s.shortDescription,
+        description: s.shortDescription,
+        responsibilities: [],
+        requirements: [],
+        benefits: [],
+        accent: "purple" as const,
+        postedAt: "Sample Preview",
+        applicants: 0,
+        matchPercentage: s.matchPercentage,
+        status: "active" as const,
+      }));
+    }
     const period = Math.floor(Date.now() / TWO_DAYS_MS);
     const offset = period % active.length;
     return [...active.slice(offset), ...active.slice(0, offset)];
@@ -342,7 +371,8 @@ export function HomePage() {
                 <Flame className="h-4 w-4 fill-orange-500/60 text-amber-300" />
               </motion.span>
               <span className="tabular-nums">
-                Trending · {currentJob ? `${currentJob.matchPercentage}% AI Match` : "Fresh Jobs"}
+                {isSamplePreview ? "Sample Preview" : "Trending"} ·{" "}
+                {currentJob ? `${currentJob.matchPercentage}% AI Match` : "Fresh Jobs"}
               </span>
             </div>
 

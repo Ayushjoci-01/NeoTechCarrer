@@ -19,7 +19,7 @@ import { AdminNavTabs } from "../components/AdminNavTabs";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
 import { ALL_SKILLS, QUALIFICATION_OPTIONS } from "../data/onboardingData";
-import { parseJobsCsv, SAMPLE_JOBS_CSV, type ParsedCsvJob } from "../lib/csv";
+import { downloadSampleExcel, parseJobsFile, SAMPLE_JOBS_CSV, type ParsedCsvJob } from "../lib/csv";
 import { daysFromNowIso, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, EmploymentType, Job, JobCategory, WorkMode } from "../types";
 
@@ -216,22 +216,21 @@ export function RecruiterDashboardPage() {
     setShowModal(false);
   };
 
-  // Automatic CSV File Upload Handler
-  const handleCsvFile = (file?: File) => {
+  // Automatic Excel (.xlsx/.xls) & CSV File Upload Handler
+  const handleCsvFile = async (file?: File) => {
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      const text = typeof reader.result === "string" ? reader.result : "";
-      const parsed = parseJobsCsv(text);
+    try {
+      const parsed = await parseJobsFile(file);
       if (parsed.length === 0) {
-        notify("Could not find valid job rows in CSV. Download the sample CSV to check columns.", "error");
+        notify("Could not find valid job rows. Download the sample Excel/CSV to check columns.", "error");
         return;
       }
       setCsvPreview(parsed);
       setSelectedCsvRows(parsed.map((_, idx) => idx));
-      notify(`Parsed ${parsed.length} jobs from CSV! Select the ones you want to publish.`, "success");
-    };
-    reader.readAsText(file);
+      notify(`Parsed ${parsed.length} jobs from ${file.name}! Select the ones you want to publish.`, "success");
+    } catch {
+      notify("Failed to read file. Please upload a valid .xlsx, .xls, or .csv file.", "error");
+    }
   };
 
   const toggleCsvRow = (idx: number) => {
@@ -347,14 +346,21 @@ export function RecruiterDashboardPage() {
               <FileSpreadsheet className="h-5 w-5" />
             </div>
             <div>
-              <h2 className="text-base font-bold text-white">Automatic CSV Job Upload</h2>
+              <h2 className="text-base font-bold text-white">Automatic Excel &amp; CSV Job Upload</h2>
               <p className="text-xs sm:text-sm text-slate-400 mt-0.5">
-                Upload a <code>.csv</code> file to automatically parse jobs across domains, preview them, and select which ones to publish.
+                Upload an <code>.xlsx</code>, <code>.xls</code>, or <code>.csv</code> file to automatically parse jobs across domains, preview them, and select which ones to publish.
               </p>
             </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+            <button
+              type="button"
+              onClick={downloadSampleExcel}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2 text-xs font-semibold text-slate-200 hover:bg-white/10 transition"
+            >
+              <Download className="h-3.5 w-3.5 text-[#22D3EE]" /> Sample Excel
+            </button>
             <button
               type="button"
               onClick={downloadSampleCsv}
@@ -363,11 +369,11 @@ export function RecruiterDashboardPage() {
               <Download className="h-3.5 w-3.5 text-[#22D3EE]" /> Sample CSV
             </button>
             <label className="gradient-bg inline-flex cursor-pointer items-center gap-1.5 rounded-full px-5 py-2 text-xs font-semibold text-white hover:opacity-95 transition">
-              <Upload className="h-3.5 w-3.5" /> Upload CSV File
+              <Upload className="h-3.5 w-3.5" /> Upload Excel / CSV
               <input
                 ref={csvInputRef}
                 type="file"
-                accept=".csv,text/csv"
+                accept=".xlsx,.xls,.csv,text/csv,application/vnd.openxmlformats-officedocument.spreadsheetml.sheet,application/vnd.ms-excel"
                 className="hidden"
                 onChange={(e) => handleCsvFile(e.target.files?.[0])}
               />

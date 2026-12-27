@@ -1,3 +1,4 @@
+import * as XLSX from "xlsx";
 import { daysFromNowIso, normalizeExternalUrl } from "./url";
 import type { AccentTone, EmploymentType, Job, JobCategory, WorkMode } from "../types";
 
@@ -28,21 +29,18 @@ function splitCsvRow(line: string): string[] {
   return result;
 }
 
-export function parseJobsCsv(csvText: string): ParsedCsvJob[] {
-  const lines = csvText
-    .replace(/\r\n/g, "\n")
-    .replace(/\r/g, "\n")
-    .split("\n")
-    .map((l) => l.trim())
-    .filter(Boolean);
+export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
+  const nonEmptyRows = rows
+    .map((row) => row.map((cell) => String(cell ?? "").trim()))
+    .filter((row) => row.some((cell) => cell.length > 0));
 
-  if (lines.length < 2) return [];
+  if (nonEmptyRows.length < 2) return [];
 
-  const headers = splitCsvRow(lines[0]).map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
+  const headers = nonEmptyRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
   const out: ParsedCsvJob[] = [];
 
-  for (let i = 1; i < lines.length; i++) {
-    const cols = splitCsvRow(lines[i]);
+  for (let i = 1; i < nonEmptyRows.length; i++) {
+    const cols = nonEmptyRows[i];
     const get = (keys: string[]) => {
       for (const k of keys) {
         const idx = headers.indexOf(k.toLowerCase());
@@ -132,6 +130,46 @@ export function parseJobsCsv(csvText: string): ParsedCsvJob[] {
   }
 
   return out;
+}
+
+export function parseJobsCsv(csvText: string): ParsedCsvJob[] {
+  const lines = csvText
+    .replace(/\r\n/g, "\n")
+    .replace(/\r/g, "\n")
+    .split("\n")
+    .map((l) => l.trim())
+    .filter(Boolean);
+
+  if (lines.length < 2) return [];
+  return parseJobsRows(lines.map(splitCsvRow));
+}
+
+export async function parseJobsFile(file: File): Promise<ParsedCsvJob[]> {
+  const lower = file.name.toLowerCase();
+  if (lower.endsWith(".xlsx") || lower.endsWith(".xls")) {
+    const buffer = await file.arrayBuffer();
+    const workbook = XLSX.read(buffer, { type: "array" });
+    const firstSheetName = workbook.SheetNames[0];
+    if (!firstSheetName) return [];
+    const sheet = workbook.Sheets[firstSheetName];
+    const rows = XLSX.utils.sheet_to_json<unknown[]>(sheet, {
+      header: 1,
+      raw: false,
+      defval: "",
+    });
+    return parseJobsRows(rows.map((r) => (Array.isArray(r) ? r.map((c) => String(c ?? "")) : [])));
+  }
+
+  const text = await file.text();
+  return parseJobsCsv(text);
+}
+
+export function downloadSampleExcel(): void {
+  const rows = SAMPLE_JOBS_CSV.split("\n").map(splitCsvRow);
+  const worksheet = XLSX.utils.aoa_to_sheet(rows);
+  const workbook = XLSX.utils.book_new();
+  XLSX.utils.book_append_sheet(workbook, worksheet, "Jobs");
+  XLSX.writeFile(workbook, "neotech-jobs-template.xlsx");
 }
 
 export const SAMPLE_JOBS_CSV = `companyName,jobRole,companyImageUrl,jobCategory,jobLocation,officeLocation,workModel,employmentType,jobType,experience,qualification,jobRequisitionId,requiredSkill,masterSkill,otherRequiredSkills,language,workShift,salary,deadlineDays,applyUrl,shortDescription,description
