@@ -1,0 +1,2333 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NeoTech Careers — Connecting Talent with Opportunity</title>
+  <meta name="description" content="NeoTech Careers is a modern AI-powered job recruitment platform by NeoTech Ayush. Connecting Talent with Opportunity." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <style>
+    /* =====================================================================
+       NeoTech Careers — Design Tokens & Reset
+       ===================================================================== */
+    :root {
+      --bg: #060607;
+      --bg-elevated: rgba(14, 15, 22, 0.72);
+      --glass-surface: rgba(16, 17, 26, 0.56);
+      --glass-pill: rgba(12, 13, 20, 0.82);
+      --glass-border: rgba(255, 255, 255, 0.09);
+      --glass-border-strong: rgba(255, 255, 255, 0.16);
+
+      --text-primary: #f7f8fc;
+      --text-secondary: #a4a9bc;
+      --text-muted: #767c93;
+
+      --violet: #7c3aed;
+      --violet-bright: #a78bfa;
+      --magenta: #d946ef;
+      --blue: #2563eb;
+      --cyan: #22d3ee;
+      --cyan-bright: #67e8f9;
+      --cyan-glow: rgba(34, 211, 238, 0.42);
+
+      --radius-pill: 9999px;
+      --radius-card: 24px;
+      --radius-btn: 9999px;
+
+      --font-sans: "Inter Display", "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-smooth: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html {
+      font-family: var(--font-sans);
+      background-color: var(--bg);
+      color: var(--text-primary);
+      -webkit-font-smoothing: antialiased;
+      -moz-osx-font-smoothing: grayscale;
+      text-rendering: optimizeLegibility;
+      scroll-behavior: smooth;
+      overflow-x: clip;
+    }
+
+    body {
+      min-height: 100svh;
+      background-color: var(--bg);
+      color: var(--text-primary);
+      overflow-x: clip;
+      position: relative;
+      display: flex;
+      flex-direction: column;
+    }
+
+    button, a {
+      font: inherit;
+      color: inherit;
+      text-decoration: none;
+    }
+
+    button {
+      background: none;
+      border: none;
+      cursor: pointer;
+    }
+
+    :focus-visible {
+      outline: 2px solid var(--cyan);
+      outline-offset: 3px;
+    }
+
+    .skip-link {
+      position: absolute;
+      top: -100px;
+      left: 16px;
+      z-index: 100;
+      background: #ffffff;
+      color: #060607;
+      font-weight: 600;
+      font-size: 0.875rem;
+      padding: 10px 18px;
+      border-radius: 10px;
+      transition: top 0.2s ease;
+    }
+
+    .skip-link:focus {
+      top: 16px;
+    }
+
+    /* =====================================================================
+       Ambient Background: Sweeping Light Ribbon + Subtle Grid + Film Grain
+       ===================================================================== */
+    .ambient-stage {
+      position: fixed;
+      inset: 0;
+      z-index: 0;
+      overflow: hidden;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 90% 70% at 72% 48%, rgba(88, 28, 135, 0.14), transparent 60%),
+        radial-gradient(ellipse 70% 55% at 18% 82%, rgba(37, 99, 235, 0.1), transparent 62%),
+        var(--bg);
+    }
+
+    /* Ultra-fine architectural dot grid faded toward edges */
+    .ambient-grid {
+      position: absolute;
+      inset: 0;
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.022) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.022) 1px, transparent 1px);
+      background-size: 72px 72px;
+      mask-image: radial-gradient(ellipse 82% 72% at 52% 48%, #000 18%, transparent 78%);
+      -webkit-mask-image: radial-gradient(ellipse 82% 72% at 52% 48%, #000 18%, transparent 78%);
+    }
+
+    /* Sweeping SVG light ribbon */
+    .ribbon-layer {
+      position: absolute;
+      inset: -12%;
+      width: 124%;
+      height: 124%;
+      transform-origin: 50% 50%;
+      animation: ribbonDrift 22s ease-in-out infinite alternate;
+      will-change: transform, opacity;
+    }
+
+    /* Secondary Crossing Ribbon for Depth */
+    .ribbon-layer--secondary {
+      animation: ribbonDriftReverse 28s ease-in-out infinite alternate;
+      opacity: 0.78;
+    }
+
+    .ribbon-svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    /* Soft atmospheric blooms for volumetric depth */
+    .glow-orb {
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(110px);
+      opacity: 0.45;
+      will-change: transform;
+    }
+
+    .glow-orb--violet {
+      width: min(56vw, 720px);
+      height: min(44vw, 560px);
+      top: 6%;
+      right: 4%;
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.5), rgba(192, 38, 211, 0.25) 45%, transparent 72%);
+      animation: orbFloatA 18s ease-in-out infinite alternate;
+    }
+
+    .glow-orb--blue {
+      width: min(48vw, 620px);
+      height: min(40vw, 500px);
+      bottom: -8%;
+      left: 16%;
+      background: radial-gradient(circle, rgba(37, 99, 235, 0.45), rgba(34, 211, 238, 0.16) 50%, transparent 74%);
+      animation: orbFloatB 24s ease-in-out infinite alternate;
+    }
+
+    .glow-orb--magenta {
+      width: min(36vw, 460px);
+      height: min(30vw, 380px);
+      top: 38%;
+      left: 42%;
+      background: radial-gradient(circle, rgba(217, 70, 239, 0.34), transparent 70%);
+      animation: orbFloatA 21s ease-in-out infinite alternate-reverse;
+    }
+
+    /* Edge vignette to keep typography razor-sharp */
+    .ambient-vignette {
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 95% 85% at 50% 50%, transparent 38%, rgba(6, 6, 7, 0.72) 100%),
+        linear-gradient(180deg, rgba(6, 6, 7, 0.52) 0%, transparent 18%, transparent 82%, rgba(6, 6, 7, 0.7) 100%);
+    }
+
+    /* Subtle film grain to prevent gradient banding */
+    .ambient-grain {
+      position: absolute;
+      inset: 0;
+      opacity: 0.036;
+      mix-blend-mode: screen;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 240 240' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.88' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+    }
+
+    @keyframes ribbonDrift {
+      0% {
+        transform: translate3d(-1.5%, 1.2%, 0) rotate(-1.5deg) scale(1.02);
+      }
+      50% {
+        transform: translate3d(1.2%, -0.8%, 0) rotate(0.8deg) scale(1.05);
+      }
+      100% {
+        transform: translate3d(2.1%, 1.4%, 0) rotate(1.8deg) scale(1.03);
+      }
+    }
+
+    @keyframes ribbonDriftReverse {
+      0% {
+        transform: translate3d(1.4%, -1.2%, 0) rotate(1.2deg) scale(1.01);
+      }
+      100% {
+        transform: translate3d(-1.8%, 1.3%, 0) rotate(-1.6deg) scale(1.06);
+      }
+    }
+
+    @keyframes orbFloatA {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(-32px, 24px, 0) scale(1.08); }
+    }
+
+    @keyframes orbFloatB {
+      0% { transform: translate3d(0, 0, 0) scale(1); }
+      100% { transform: translate3d(38px, -22px, 0) scale(1.06); }
+    }
+
+    /* =====================================================================
+       Page Shell (One-screen layout on desktop)
+       ===================================================================== */
+    .page-shell {
+      position: relative;
+      z-index: 1;
+      min-height: 100svh;
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+    }
+
+    .container {
+      width: 100%;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding-inline: clamp(20px, 4vw, 48px);
+    }
+
+    /* =====================================================================
+       Navigation Bar
+       ===================================================================== */
+    .site-header {
+      position: relative;
+      z-index: 30;
+      width: 100%;
+      padding-top: clamp(14px, 2vh, 22px);
+      opacity: 0;
+      transform: translateY(-8px);
+      animation: navFadeIn 0.75s var(--ease-out-expo) 0.05s forwards;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 20px;
+      padding: 10px 12px 10px 16px;
+      border-radius: var(--radius-pill);
+      background: rgba(10, 11, 16, 0.56);
+      border: 1px solid rgba(255, 255, 255, 0.08);
+      box-shadow:
+        0 12px 40px rgba(0, 0, 0, 0.42),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    /* Brand */
+    .brand {
+      display: inline-flex;
+      align-items: center;
+      gap: 11px;
+      flex-shrink: 0;
+      border-radius: var(--radius-pill);
+      padding: 2px 6px 2px 0;
+      transition: opacity 0.25s ease;
+    }
+
+    .brand:hover {
+      opacity: 0.92;
+    }
+
+    .brand-mark {
+      width: 34px;
+      height: 34px;
+      flex-shrink: 0;
+      filter: drop-shadow(0 0 12px rgba(124, 58, 237, 0.45));
+      transition: transform 0.35s var(--ease-out-expo), filter 0.35s ease;
+    }
+
+    .brand:hover .brand-mark {
+      transform: scale(1.05);
+      filter: drop-shadow(0 0 16px rgba(34, 211, 238, 0.55));
+    }
+
+    .brand-name {
+      font-size: 0.97rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--text-primary);
+      white-space: nowrap;
+    }
+
+    .brand-name span {
+      font-weight: 500;
+      color: #c7cbdc;
+    }
+
+    /* Center Links */
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      list-style: none;
+    }
+
+    .nav-link {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      padding: 8px 14px;
+      font-size: 0.855rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      border-radius: var(--radius-pill);
+      white-space: nowrap;
+      transition: color 0.22s ease, background-color 0.22s ease;
+    }
+
+    .nav-link:hover {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+    }
+
+    .nav-link.is-active {
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.08);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.09);
+    }
+
+    .nav-link::after {
+      content: "";
+      position: absolute;
+      left: 50%;
+      bottom: 4px;
+      width: 0;
+      height: 1.5px;
+      border-radius: 2px;
+      background: linear-gradient(90deg, var(--violet-bright), var(--cyan));
+      transform: translateX(-50%);
+      transition: width 0.25s var(--ease-out-expo), opacity 0.25s ease;
+      opacity: 0;
+    }
+
+    .nav-link:hover::after {
+      width: 18px;
+      opacity: 0.9;
+    }
+
+    .nav-link.is-active::after {
+      width: 16px;
+      opacity: 1;
+    }
+
+    /* Right Auth Actions */
+    .nav-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex-shrink: 0;
+    }
+
+    .btn-signin {
+      padding: 8px 15px;
+      border-radius: var(--radius-pill);
+      font-size: 0.855rem;
+      font-weight: 500;
+      color: #d6daea;
+      white-space: nowrap;
+      transition: color 0.22s ease, background-color 0.22s ease;
+    }
+
+    .btn-signin:hover {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.07);
+    }
+
+    .btn-get-started {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 8px 18px;
+      border-radius: var(--radius-pill);
+      font-size: 0.855rem;
+      font-weight: 600;
+      color: #060607;
+      background: #ffffff;
+      white-space: nowrap;
+      box-shadow:
+        0 4px 18px rgba(255, 255, 255, 0.16),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.08);
+      transition: transform 0.24s var(--ease-out-expo), box-shadow 0.24s ease, background-color 0.2s ease;
+    }
+
+    .btn-get-started:hover {
+      transform: translateY(-1px);
+      background: #f2f4ff;
+      box-shadow:
+        0 8px 26px rgba(167, 139, 250, 0.3),
+        0 2px 12px rgba(255, 255, 255, 0.25);
+    }
+
+    .btn-get-started:active {
+      transform: translateY(0);
+    }
+
+    /* Mobile Menu Toggle */
+    .menu-toggle {
+      display: none;
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-primary);
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      transition: background-color 0.2s ease;
+    }
+
+    .menu-toggle:hover {
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    /* Mobile Dropdown Drawer */
+    .mobile-drawer {
+      display: none;
+      margin-top: 10px;
+      padding: 14px;
+      border-radius: 20px;
+      background: rgba(10, 11, 18, 0.92);
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
+      backdrop-filter: blur(24px);
+      -webkit-backdrop-filter: blur(24px);
+    }
+
+    .mobile-drawer.is-open {
+      display: block;
+      animation: drawerIn 0.28s var(--ease-out-expo) forwards;
+    }
+
+    .mobile-nav-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .mobile-nav-link {
+      display: block;
+      padding: 11px 14px;
+      border-radius: 12px;
+      font-size: 0.95rem;
+      font-weight: 500;
+      color: var(--text-secondary);
+      transition: color 0.2s ease, background-color 0.2s ease;
+    }
+
+    .mobile-nav-link:hover,
+    .mobile-nav-link.is-active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.08);
+    }
+
+    .mobile-nav-divider {
+      height: 1px;
+      background: rgba(255, 255, 255, 0.08);
+      margin: 10px 0;
+    }
+
+    .mobile-nav-actions {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .mobile-nav-actions .btn-signin,
+    .mobile-nav-actions .btn-get-started {
+      justify-content: center;
+      text-align: center;
+      padding: 11px 14px;
+      font-size: 0.9rem;
+    }
+
+    .mobile-nav-actions .btn-signin {
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.04);
+    }
+
+    @keyframes navFadeIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @keyframes drawerIn {
+      from {
+        opacity: 0;
+        transform: translateY(-6px) scale(0.98);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    /* =====================================================================
+       Hero Section
+       ===================================================================== */
+    .hero {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding-block: clamp(28px, 4.5vh, 52px) clamp(20px, 3vh, 34px);
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.08fr) minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(28px, 4.5vw, 64px);
+      width: 100%;
+    }
+
+    /* Left Column */
+    .hero-copy {
+      width: 100%;
+      min-width: 0;
+      max-width: 600px;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .trust-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+      padding: 7px 14px;
+      border-radius: var(--radius-pill);
+      background: rgba(255, 255, 255, 0.045);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(12px);
+      -webkit-backdrop-filter: blur(12px);
+      margin-bottom: clamp(18px, 2.8vh, 28px);
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeRise 0.7s var(--ease-out-expo) 0.18s forwards;
+    }
+
+    .trust-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan), 0 0 18px rgba(34, 211, 238, 0.65);
+      flex-shrink: 0;
+      animation: pulseDot 2.8s ease-in-out infinite;
+    }
+
+    .trust-text {
+      font-size: 0.68rem;
+      font-weight: 600;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: #d6dbec;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 0.8; transform: scale(1); }
+      50% { opacity: 1; transform: scale(1.22); }
+    }
+
+    /* Headline with silky optical blur-to-sharp rise (100% bug-free across GPU & software renderers) */
+    .hero-headline {
+      font-size: clamp(2.35rem, 4.3vw, 3.85rem);
+      font-weight: 700;
+      line-height: 1.07;
+      letter-spacing: -0.04em;
+      color: var(--text-primary);
+      margin-bottom: clamp(16px, 2.6vh, 24px);
+    }
+
+    .headline-line {
+      display: block;
+      white-space: nowrap;
+      opacity: 1;
+      transform: translateY(0);
+      animation: headlineRise 0.85s var(--ease-out-expo) both;
+    }
+
+    .headline-line:nth-child(1) {
+      animation-delay: 0.16s;
+      color: #f8f9fd;
+    }
+
+    .headline-line:nth-child(2) {
+      animation-delay: 0.28s;
+      color: #eef0f8;
+    }
+
+    .headline-line:nth-child(3) {
+      animation-delay: 0.4s;
+      color: #d8dcff;
+    }
+
+    .headline-accent {
+      background: linear-gradient(92deg, #ffffff 0%, #ddd6fe 42%, #c4b5fd 68%, #67e8f9 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      color: transparent;
+      -webkit-text-fill-color: transparent;
+      animation: accentSharpen 0.9s var(--ease-out-expo) 0.4s both;
+    }
+
+    @keyframes headlineRise {
+      0% {
+        opacity: 0;
+        transform: translateY(20px);
+        text-shadow: 0 0 18px rgba(248, 249, 253, 0.55);
+      }
+      55% {
+        opacity: 0.96;
+        text-shadow: 0 0 6px rgba(248, 249, 253, 0.18);
+      }
+      100% {
+        opacity: 1;
+        transform: translateY(0);
+        text-shadow: 0 0 0 rgba(248, 249, 253, 0);
+      }
+    }
+
+    @keyframes accentSharpen {
+      0% {
+        text-shadow: 0 0 22px rgba(167, 139, 250, 0.48), 0 0 12px rgba(34, 211, 238, 0.35);
+      }
+      100% {
+        text-shadow: none;
+      }
+    }
+
+    @keyframes fadeRise {
+      from {
+        opacity: 0;
+        transform: translateY(14px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    .hero-sub {
+      font-size: clamp(0.98rem, 1.25vw, 1.12rem);
+      line-height: 1.62;
+      color: var(--text-secondary);
+      max-width: 470px;
+      margin-bottom: clamp(24px, 3.6vh, 34px);
+      font-weight: 400;
+      letter-spacing: -0.006em;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeRise 0.8s var(--ease-out-expo) 0.56s forwards;
+    }
+
+    /* Buttons */
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 12px;
+      opacity: 0;
+      transform: translateY(14px);
+      animation: fadeRise 0.8s var(--ease-out-expo) 0.68s forwards;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 9px;
+      height: 50px;
+      padding: 0 26px;
+      border-radius: var(--radius-btn);
+      background: #ffffff;
+      color: #060607;
+      font-size: 0.94rem;
+      font-weight: 600;
+      letter-spacing: -0.01em;
+      box-shadow:
+        0 10px 30px rgba(255, 255, 255, 0.14),
+        0 0 0 1px rgba(255, 255, 255, 0.9) inset;
+      transition: transform 0.28s var(--ease-out-expo), box-shadow 0.28s ease, background-color 0.2s ease;
+    }
+
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      background: #f5f7ff;
+      box-shadow:
+        0 14px 38px rgba(124, 58, 237, 0.34),
+        0 6px 20px rgba(255, 255, 255, 0.22);
+    }
+
+    .btn-primary:active {
+      transform: translateY(0);
+    }
+
+    .btn-primary svg {
+      transition: transform 0.28s var(--ease-out-expo);
+    }
+
+    .btn-primary:hover svg {
+      transform: translateX(3px);
+    }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      height: 50px;
+      padding: 0 26px;
+      border-radius: var(--radius-btn);
+      background: rgba(255, 255, 255, 0.04);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: var(--text-primary);
+      font-size: 0.94rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.28s var(--ease-out-expo), border-color 0.25s ease, background-color 0.25s ease, box-shadow 0.25s ease;
+    }
+
+    .btn-secondary:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(255, 255, 255, 0.34);
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.35), 0 0 24px rgba(124, 58, 237, 0.16);
+    }
+
+    .btn-secondary:active {
+      transform: translateY(0);
+    }
+
+    /* Subtle brand tagline micro-row */
+    .hero-meta {
+      margin-top: clamp(20px, 3vh, 30px);
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 0.8rem;
+      color: #b4bad0;
+      letter-spacing: -0.005em;
+      opacity: 0;
+      transform: translateY(10px);
+      animation: fadeRise 0.8s var(--ease-out-expo) 0.82s forwards;
+    }
+
+    .hero-meta-dot {
+      width: 3px;
+      height: 3px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.38);
+    }
+
+    .hero-meta strong {
+      font-weight: 500;
+      color: #dce1f2;
+    }
+
+    /* =====================================================================
+       Right Side — Glassmorphism AI Recruitment Workflow Card
+       ===================================================================== */
+    .hero-visual {
+      width: 100%;
+      min-width: 0;
+      display: flex;
+      justify-content: flex-end;
+      opacity: 0;
+      transform: translateY(20px) scale(0.975);
+      animation: cardReveal 0.95s var(--ease-out-expo) 0.42s forwards;
+      will-change: transform, opacity;
+    }
+
+    @keyframes cardReveal {
+      from {
+        opacity: 0;
+        transform: translateY(20px) scale(0.975);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0) scale(1);
+      }
+    }
+
+    .workflow-card {
+      position: relative;
+      width: 100%;
+      max-width: 600px;
+      border-radius: var(--radius-card);
+      background:
+        linear-gradient(155deg, rgba(28, 26, 46, 0.62) 0%, rgba(12, 13, 22, 0.72) 52%, rgba(9, 14, 24, 0.76) 100%);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      box-shadow:
+        0 30px 90px rgba(0, 0, 0, 0.62),
+        0 0 60px rgba(124, 58, 237, 0.14),
+        0 0 40px rgba(34, 211, 238, 0.07),
+        inset 0 1px 0 rgba(255, 255, 255, 0.18),
+        inset 0 -1px 0 rgba(255, 255, 255, 0.04);
+      backdrop-filter: blur(28px);
+      -webkit-backdrop-filter: blur(28px);
+      overflow: hidden;
+      padding: clamp(18px, 2.4vw, 26px);
+      isolation: isolate;
+    }
+
+    /* Subtle specular rim shimmer */
+    .workflow-card::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      border-radius: inherit;
+      padding: 1px;
+      background: linear-gradient(
+        135deg,
+        rgba(167, 139, 250, 0.42) 0%,
+        rgba(255, 255, 255, 0.06) 36%,
+        rgba(255, 255, 255, 0.03) 64%,
+        rgba(34, 211, 238, 0.38) 100%
+      );
+      -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+      -webkit-mask-composite: xor;
+      mask-composite: exclude;
+      pointer-events: none;
+      z-index: 4;
+    }
+
+    /* Soft ambient light pool inside card */
+    .workflow-card::after {
+      content: "";
+      position: absolute;
+      width: 340px;
+      height: 280px;
+      top: 50%;
+      left: 50%;
+      transform: translate(-50%, -50%);
+      background: radial-gradient(
+        circle,
+        rgba(124, 58, 237, 0.24) 0%,
+        rgba(34, 211, 238, 0.14) 44%,
+        transparent 72%
+      );
+      filter: blur(36px);
+      pointer-events: none;
+      z-index: 0;
+      animation: hubAura 5.6s ease-in-out infinite;
+    }
+
+    /* Card interactive spotlight layer */
+    .card-spotlight {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      z-index: 1;
+      opacity: 0;
+      transition: opacity 0.4s ease;
+      background: radial-gradient(
+        380px circle at var(--mx, 50%) var(--my, 50%),
+        rgba(167, 139, 250, 0.11),
+        rgba(34, 211, 238, 0.05) 38%,
+        transparent 70%
+      );
+    }
+
+    .workflow-card:hover .card-spotlight {
+      opacity: 1;
+    }
+
+    /* Top chrome bar inside workflow card */
+    .workflow-header {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding-bottom: 16px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.07);
+    }
+
+    .workflow-title-group {
+      display: inline-flex;
+      align-items: center;
+      gap: 9px;
+    }
+
+    .window-dots {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .window-dots span {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .window-dots span:nth-child(1) { background: rgba(167, 139, 250, 0.65); }
+    .window-dots span:nth-child(2) { background: rgba(217, 70, 239, 0.55); }
+    .window-dots span:nth-child(3) { background: rgba(34, 211, 238, 0.65); }
+
+    .workflow-label {
+      font-size: 0.72rem;
+      font-weight: 500;
+      letter-spacing: 0.04em;
+      color: #b4bad0;
+    }
+
+    .live-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: var(--radius-pill);
+      background: rgba(34, 211, 238, 0.08);
+      border: 1px solid rgba(34, 211, 238, 0.24);
+      font-size: 0.66rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: var(--cyan-bright);
+    }
+
+    .live-pill span {
+      width: 5px;
+      height: 5px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 8px var(--cyan);
+      animation: pulseDot 2s ease-in-out infinite;
+    }
+
+    /* Main Flow Stage */
+    .workflow-stage {
+      position: relative;
+      z-index: 2;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+      align-items: center;
+      gap: clamp(20px, 3vw, 38px);
+      padding-block: clamp(22px, 3.6vh, 34px);
+    }
+
+    /* Dynamic SVG Connector Layer */
+    .connector-svg {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      pointer-events: none;
+      z-index: 0;
+      overflow: visible;
+    }
+
+    .conn-base {
+      fill: none;
+      stroke: rgba(255, 255, 255, 0.18);
+      stroke-width: 1.5;
+      stroke-linecap: round;
+      transition: stroke 0.3s ease, stroke-opacity 0.3s ease;
+    }
+
+    .conn-base.is-highlighted {
+      stroke: rgba(167, 139, 250, 0.55);
+    }
+
+    .conn-base.is-output.is-highlighted,
+    .conn-base.is-output.is-active {
+      stroke: rgba(34, 211, 238, 0.62);
+    }
+
+    .conn-pulse {
+      fill: none;
+      stroke-width: 2.4;
+      stroke-linecap: round;
+      stroke-dasharray: 24 100;
+      stroke-dashoffset: 0;
+      filter: drop-shadow(0 0 6px currentColor);
+      animation: flowDash 2.9s linear infinite;
+    }
+
+    .conn-pulse--in {
+      stroke: #c4b5fd;
+      color: #a78bfa;
+    }
+
+    .conn-pulse--out {
+      stroke: #67e8f9;
+      color: #22d3ee;
+    }
+
+    .conn-pulse.delay-1 { animation-delay: 0s; }
+    .conn-pulse.delay-2 { animation-delay: -0.96s; }
+    .conn-pulse.delay-3 { animation-delay: -1.92s; }
+
+    .conn-pulse--out.delay-1 { animation-delay: -0.45s; }
+    .conn-pulse--out.delay-2 { animation-delay: -1.41s; }
+    .conn-pulse--out.delay-3 { animation-delay: -2.37s; }
+
+    @keyframes flowDash {
+      from { stroke-dashoffset: 124; }
+      to { stroke-dashoffset: 0; }
+    }
+
+    /* Columns */
+    .flow-col {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .flow-col--inputs {
+      align-items: flex-start;
+    }
+
+    .flow-col--outputs {
+      align-items: flex-end;
+    }
+
+    /* Input Dark Floating Pills */
+    .flow-pill {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      width: 100%;
+      max-width: 152px;
+      padding: 10px 13px;
+      border-radius: 13px;
+      font-size: 0.785rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      transition:
+        transform 0.3s var(--ease-out-expo),
+        border-color 0.3s ease,
+        background-color 0.3s ease,
+        box-shadow 0.35s ease,
+        color 0.3s ease;
+    }
+
+    .input-pill {
+      background: linear-gradient(180deg, rgba(22, 23, 34, 0.92), rgba(11, 12, 19, 0.94));
+      border: 1px solid rgba(255, 255, 255, 0.11);
+      color: #e4e7f2;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.44),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1);
+      animation: pillFloat 5.2s ease-in-out infinite;
+    }
+
+    .input-pill:nth-child(1) { animation-delay: 0s; }
+    .input-pill:nth-child(2) { animation-delay: -1.7s; }
+    .input-pill:nth-child(3) { animation-delay: -3.4s; }
+
+    .input-pill .pill-icon {
+      width: 24px;
+      height: 24px;
+      border-radius: 7px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      background: rgba(167, 139, 250, 0.12);
+      border: 1px solid rgba(167, 139, 250, 0.22);
+      color: #c4b5fd;
+    }
+
+    .input-pill:hover {
+      transform: translateY(-2px);
+      border-color: rgba(167, 139, 250, 0.45);
+      background: linear-gradient(180deg, rgba(31, 28, 50, 0.95), rgba(16, 15, 28, 0.96));
+      box-shadow:
+        0 12px 26px rgba(0, 0, 0, 0.5),
+        0 0 20px rgba(124, 58, 237, 0.2);
+    }
+
+    @keyframes pillFloat {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-2px); }
+    }
+
+    /* Output Cyan Glowing Result Pills */
+    .output-pill {
+      background: linear-gradient(180deg, rgba(8, 26, 36, 0.84), rgba(6, 17, 25, 0.92));
+      border: 1px solid rgba(34, 211, 238, 0.26);
+      color: #b8f3fc;
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.42),
+        0 0 14px rgba(34, 211, 238, 0.12),
+        inset 0 1px 0 rgba(103, 232, 249, 0.18);
+    }
+
+    .output-check {
+      width: 20px;
+      height: 20px;
+      border-radius: 50%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: #67e8f9;
+      background: rgba(34, 211, 238, 0.14);
+      border: 1px solid rgba(34, 211, 238, 0.34);
+      transition: background-color 0.35s ease, color 0.35s ease, box-shadow 0.35s ease;
+    }
+
+    /* Sequential illuminated state driven by JS */
+    .output-pill.is-lit,
+    .output-pill:hover {
+      border-color: rgba(103, 232, 249, 0.78);
+      background: linear-gradient(180deg, rgba(12, 46, 62, 0.95), rgba(8, 29, 42, 0.96));
+      color: #ffffff;
+      transform: translateY(-1.5px);
+      box-shadow:
+        0 10px 28px rgba(0, 0, 0, 0.48),
+        0 0 26px rgba(34, 211, 238, 0.42),
+        0 0 8px rgba(103, 232, 249, 0.35),
+        inset 0 1px 0 rgba(165, 243, 252, 0.45);
+    }
+
+    .output-pill.is-lit .output-check,
+    .output-pill:hover .output-check {
+      background: var(--cyan);
+      color: #05131a;
+      border-color: #a5f3fc;
+      box-shadow: 0 0 12px rgba(34, 211, 238, 0.78);
+    }
+
+    /* Center Glowing AI Matching Hub */
+    .ai-hub {
+      position: relative;
+      z-index: 3;
+      width: 132px;
+      height: 132px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .hub-ring {
+      position: absolute;
+      border-radius: 50%;
+      pointer-events: none;
+    }
+
+    .hub-ring--outer {
+      inset: -12px;
+      border: 1px dashed rgba(167, 139, 250, 0.32);
+      animation: spinSlow 24s linear infinite;
+    }
+
+    .hub-ring--inner {
+      inset: -3px;
+      border: 1px solid rgba(34, 211, 238, 0.25);
+      background: radial-gradient(circle, rgba(124, 58, 237, 0.2), rgba(217, 70, 239, 0.1) 45%, rgba(34, 211, 238, 0.08) 72%, transparent 80%);
+      animation: hubPulseRing 3.6s ease-in-out infinite;
+    }
+
+    .hub-core {
+      position: relative;
+      width: 112px;
+      height: 112px;
+      border-radius: 28px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      background:
+        radial-gradient(circle at 30% 25%, rgba(167, 139, 250, 0.26), transparent 62%),
+        radial-gradient(circle at 75% 80%, rgba(34, 211, 238, 0.22), transparent 64%),
+        linear-gradient(155deg, rgba(24, 20, 44, 0.96), rgba(9, 13, 24, 0.98));
+      border: 1px solid rgba(196, 181, 253, 0.45);
+      box-shadow:
+        0 18px 46px rgba(0, 0, 0, 0.65),
+        0 0 38px rgba(124, 58, 237, 0.4),
+        0 0 22px rgba(34, 211, 238, 0.24),
+        inset 0 1px 0 rgba(255, 255, 255, 0.34),
+        inset 0 0 24px rgba(124, 58, 237, 0.22);
+      transition: transform 0.35s var(--ease-out-expo), box-shadow 0.35s ease;
+      animation: hubGlowBreathe 3.6s ease-in-out infinite;
+    }
+
+    .workflow-card:hover .hub-core {
+      transform: scale(1.03);
+    }
+
+    .hub-shield {
+      width: 38px;
+      height: 38px;
+      filter: drop-shadow(0 0 14px rgba(103, 232, 249, 0.65));
+    }
+
+    .hub-label {
+      font-size: 0.625rem;
+      font-weight: 700;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: #f4f7ff;
+      text-shadow: 0 0 14px rgba(34, 211, 238, 0.55);
+      white-space: nowrap;
+    }
+
+    @keyframes spinSlow {
+      from { transform: rotate(0deg); }
+      to { transform: rotate(360deg); }
+    }
+
+    @keyframes hubPulseRing {
+      0%, 100% { transform: scale(1); opacity: 0.65; }
+      50% { transform: scale(1.08); opacity: 1; }
+    }
+
+    @keyframes hubAura {
+      0%, 100% { opacity: 0.75; transform: translate(-50%, -50%) scale(0.96); }
+      50% { opacity: 1; transform: translate(-50%, -50%) scale(1.08); }
+    }
+
+    @keyframes hubGlowBreathe {
+      0%, 100% {
+        box-shadow:
+          0 18px 46px rgba(0, 0, 0, 0.65),
+          0 0 34px rgba(124, 58, 237, 0.34),
+          0 0 18px rgba(34, 211, 238, 0.2),
+          inset 0 1px 0 rgba(255, 255, 255, 0.32),
+          inset 0 0 22px rgba(124, 58, 237, 0.18);
+      }
+      50% {
+        box-shadow:
+          0 18px 46px rgba(0, 0, 0, 0.65),
+          0 0 48px rgba(124, 58, 237, 0.52),
+          0 0 30px rgba(34, 211, 238, 0.38),
+          inset 0 1px 0 rgba(255, 255, 255, 0.44),
+          inset 0 0 28px rgba(34, 211, 238, 0.24);
+      }
+    }
+
+    /* Bottom of Card */
+    .workflow-footer {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      padding-top: 16px;
+      margin-top: 6px;
+      border-top: 1px solid rgba(255, 255, 255, 0.07);
+      text-align: center;
+    }
+
+    .workflow-footer-text {
+      font-size: 0.84rem;
+      font-weight: 500;
+      letter-spacing: -0.01em;
+      background: linear-gradient(90deg, #e4e8f7 0%, #c4b5fd 50%, #a5f3fc 100%);
+      -webkit-background-clip: text;
+      background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    /* Subtle bottom attribution bar */
+    .hero-footer {
+      position: relative;
+      z-index: 10;
+      padding-block: 0 clamp(14px, 2vh, 20px);
+      opacity: 0;
+      animation: fadeRise 0.8s var(--ease-out-expo) 0.9s forwards;
+    }
+
+    .hero-footer-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      font-size: 0.76rem;
+      color: var(--text-muted);
+    }
+
+    .hero-footer-inner strong {
+      color: #aeb4c9;
+      font-weight: 500;
+    }
+
+    .footer-highlights {
+      display: flex;
+      align-items: center;
+      gap: 18px;
+      list-style: none;
+    }
+
+    .footer-highlights li {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .footer-highlights li::before {
+      content: "";
+      width: 4px;
+      height: 4px;
+      border-radius: 50%;
+      background: rgba(167, 139, 250, 0.65);
+    }
+
+    /* Minimal Toast Notification for Interactive Demo Feedback */
+    .toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translate(-50%, 16px);
+      z-index: 100;
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 11px 18px;
+      border-radius: var(--radius-pill);
+      background: rgba(14, 16, 26, 0.92);
+      border: 1px solid rgba(103, 232, 249, 0.3);
+      box-shadow: 0 18px 46px rgba(0, 0, 0, 0.62), 0 0 24px rgba(34, 211, 238, 0.14);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      font-size: 0.84rem;
+      font-weight: 500;
+      color: #f2f6ff;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.28s ease, transform 0.35s var(--ease-out-expo);
+      white-space: nowrap;
+      max-width: calc(100vw - 32px);
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .toast.is-visible {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+
+    .toast-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: var(--cyan);
+      box-shadow: 0 0 10px var(--cyan);
+      flex-shrink: 0;
+    }
+
+    /* =====================================================================
+       Responsive Breakpoints
+       ===================================================================== */
+    @media (max-width: 1080px) {
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+        gap: 28px;
+      }
+
+      .nav-link {
+        padding: 8px 10px;
+        font-size: 0.82rem;
+      }
+
+      .workflow-stage {
+        gap: 18px;
+      }
+
+      .flow-pill {
+        max-width: 140px;
+        font-size: 0.74rem;
+        padding: 9px 10px;
+      }
+
+      .ai-hub {
+        width: 118px;
+        height: 118px;
+      }
+
+      .hub-core {
+        width: 102px;
+        height: 102px;
+      }
+    }
+
+    @media (max-width: 960px) {
+      .nav-links,
+      .nav-actions {
+        display: none;
+      }
+
+      .menu-toggle {
+        display: inline-flex;
+      }
+
+      .hero {
+        padding-block: 36px 28px;
+      }
+
+      .hero-grid {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 38px;
+        justify-items: center;
+      }
+
+      .hero-copy {
+        align-items: center;
+        text-align: center;
+        max-width: 620px;
+      }
+
+      .hero-sub {
+        max-width: 520px;
+      }
+
+      .hero-actions {
+        justify-content: center;
+      }
+
+      .hero-meta {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 6px 10px;
+      }
+
+      .hero-visual {
+        justify-content: center;
+      }
+
+      .workflow-card {
+        max-width: 560px;
+      }
+
+      .hero-footer-inner {
+        flex-direction: column;
+        text-align: center;
+        gap: 8px;
+      }
+    }
+
+    /* Mobile vertical stacked workflow card */
+    @media (max-width: 580px) {
+      .container {
+        padding-inline: 16px;
+      }
+
+      .nav-bar {
+        padding: 9px 10px 9px 14px;
+      }
+
+      .brand-mark {
+        width: 30px;
+        height: 30px;
+      }
+
+      .brand-name {
+        font-size: 0.92rem;
+      }
+
+      .hero {
+        padding-block: 28px 24px;
+      }
+
+      .trust-badge {
+        padding: 6px 12px;
+        gap: 7px;
+        max-width: 100%;
+      }
+
+      .trust-text {
+        font-size: 0.57rem;
+        letter-spacing: 0.06em;
+        line-height: 1.3;
+        text-align: center;
+      }
+
+      .hero-headline {
+        font-size: clamp(2rem, 8.6vw, 2.65rem);
+      }
+
+      .headline-line {
+        white-space: normal;
+      }
+
+      .hero-actions {
+        width: 100%;
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .btn-primary,
+      .btn-secondary {
+        width: 100%;
+        max-width: 300px;
+        height: 48px;
+      }
+
+      .workflow-card {
+        padding: 18px 14px;
+        border-radius: 22px;
+      }
+
+      .workflow-header {
+        padding-bottom: 12px;
+      }
+
+      .workflow-stage {
+        grid-template-columns: 1fr;
+        justify-items: center;
+        gap: 36px;
+        padding-block: 18px;
+      }
+
+      .flow-col {
+        width: 100%;
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        align-items: stretch;
+        gap: 8px;
+      }
+
+      .flow-col--inputs,
+      .flow-col--outputs {
+        align-items: stretch;
+      }
+
+      .flow-pill {
+        width: 100%;
+        max-width: none;
+        flex-direction: column;
+        justify-content: center;
+        text-align: center;
+        padding: 10px 6px;
+        gap: 6px;
+        font-size: 0.72rem;
+        line-height: 1.25;
+        white-space: normal;
+      }
+
+      .input-pill .pill-icon {
+        width: 21px;
+        height: 21px;
+      }
+
+      .output-check {
+        width: 18px;
+        height: 18px;
+        font-size: 0.68rem;
+      }
+
+      .ai-hub {
+        width: 120px;
+        height: 120px;
+      }
+
+      .hub-core {
+        width: 106px;
+        height: 106px;
+        border-radius: 26px;
+      }
+
+      .footer-highlights {
+        flex-wrap: wrap;
+        justify-content: center;
+        gap: 10px 14px;
+      }
+    }
+
+    @media (max-width: 390px) {
+      .trust-text {
+        font-size: 0.56rem;
+        letter-spacing: 0.07em;
+      }
+
+      .flow-pill {
+        padding: 7px 9px;
+        font-size: 0.7rem;
+        gap: 6px;
+      }
+    }
+
+    /* Compact desktop heights so everything sits cleanly in one screen */
+    @media (min-width: 961px) and (max-height: 760px) {
+      .site-header { padding-top: 12px; }
+      .hero { padding-block: 16px 12px; }
+      .trust-badge { margin-bottom: 14px; }
+      .hero-headline { font-size: clamp(2.55rem, 4.7vw, 3.65rem); margin-bottom: 14px; }
+      .hero-sub { font-size: 0.96rem; margin-bottom: 20px; }
+      .hero-meta { margin-top: 18px; }
+      .workflow-card { padding: 18px 22px; }
+      .workflow-stage { padding-block: 18px; }
+      .flow-col { gap: 12px; }
+      .hero-footer { padding-bottom: 10px; }
+    }
+
+    /* =====================================================================
+       Accessibility: Reduced Motion Support
+       ===================================================================== */
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+
+      .site-header,
+      .trust-badge,
+      .headline-line,
+      .hero-sub,
+      .hero-actions,
+      .hero-meta,
+      .hero-visual,
+      .hero-footer {
+        opacity: 1 !important;
+        transform: none !important;
+        filter: none !important;
+      }
+
+      .conn-pulse {
+        display: none;
+      }
+
+      .conn-base {
+        stroke: rgba(167, 139, 250, 0.35);
+      }
+
+      .conn-base.is-output {
+        stroke: rgba(34, 211, 238, 0.48);
+      }
+
+      .output-pill {
+        border-color: rgba(34, 211, 238, 0.48);
+        color: #e6fcff;
+      }
+    }
+  </style>
+</head>
+<body>
+  <a class="skip-link" href="#main-content">Skip to main content</a>
+
+  <!-- Sweeping Atmospheric Background -->
+  <div class="ambient-stage" aria-hidden="true">
+    <div class="ambient-grid"></div>
+    <div class="glow-orb glow-orb--violet"></div>
+    <div class="glow-orb glow-orb--blue"></div>
+    <div class="glow-orb glow-orb--magenta"></div>
+
+    <!-- Primary Sweeping Light Ribbon -->
+    <div class="ribbon-layer">
+      <svg class="ribbon-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ribbonMain" x1="0%" y1="92%" x2="100%" y2="12%">
+            <stop offset="0%" stop-color="#2563eb" stop-opacity="0" />
+            <stop offset="18%" stop-color="#2563eb" stop-opacity="0.72" />
+            <stop offset="44%" stop-color="#7c3aed" stop-opacity="0.92" />
+            <stop offset="68%" stop-color="#d946ef" stop-opacity="0.88" />
+            <stop offset="86%" stop-color="#22d3ee" stop-opacity="0.75" />
+            <stop offset="100%" stop-color="#2563eb" stop-opacity="0" />
+          </linearGradient>
+
+          <linearGradient id="ribbonCore" x1="5%" y1="88%" x2="96%" y2="16%">
+            <stop offset="0%" stop-color="#60a5fa" stop-opacity="0" />
+            <stop offset="28%" stop-color="#818cf8" stop-opacity="0.8" />
+            <stop offset="56%" stop-color="#f0abfc" stop-opacity="0.95" />
+            <stop offset="80%" stop-color="#67e8f9" stop-opacity="0.85" />
+            <stop offset="100%" stop-color="#67e8f9" stop-opacity="0" />
+          </linearGradient>
+
+          <filter id="blurWide" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="44" />
+          </filter>
+          <filter id="blurMed" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="16" />
+          </filter>
+          <filter id="blurFine" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
+        </defs>
+
+        <!-- Wide volumetric glow body -->
+        <path d="M -120 890 C 210 760, 390 420, 740 500 C 1060 572, 1180 260, 1720 130"
+              fill="none" stroke="url(#ribbonMain)" stroke-width="150" stroke-linecap="round"
+              opacity="0.38" filter="url(#blurWide)" />
+
+        <!-- Mid-density ribbon fold -->
+        <path d="M -100 845 C 240 725, 420 435, 760 515 C 1070 588, 1210 270, 1700 155"
+              fill="none" stroke="url(#ribbonMain)" stroke-width="58" stroke-linecap="round"
+              opacity="0.46" filter="url(#blurMed)" />
+
+        <!-- Sharp luminous filament edge -->
+        <path d="M -80 820 C 260 708, 435 446, 770 522 C 1075 592, 1228 278, 1680 172"
+              fill="none" stroke="url(#ribbonCore)" stroke-width="5" stroke-linecap="round"
+              opacity="0.58" filter="url(#blurFine)" />
+
+        <!-- Ultra-crisp specular silk thread -->
+        <path d="M -80 818 C 262 706, 438 444, 772 520 C 1078 590, 1230 276, 1680 170"
+              fill="none" stroke="url(#ribbonCore)" stroke-width="1.4" stroke-linecap="round"
+              opacity="0.52" />
+      </svg>
+    </div>
+
+    <!-- Secondary Crossing Ribbon for Depth -->
+    <div class="ribbon-layer ribbon-layer--secondary">
+      <svg class="ribbon-svg" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <linearGradient id="ribbonEchoLocal" x1="0%" y1="78%" x2="100%" y2="28%">
+            <stop offset="0%" stop-color="#1d4ed8" stop-opacity="0" />
+            <stop offset="30%" stop-color="#4f46e5" stop-opacity="0.55" />
+            <stop offset="62%" stop-color="#c026d3" stop-opacity="0.65" />
+            <stop offset="92%" stop-color="#06b6d4" stop-opacity="0.3" />
+            <stop offset="100%" stop-color="#06b6d4" stop-opacity="0" />
+          </linearGradient>
+          <filter id="blurWideEcho" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="44" />
+          </filter>
+          <filter id="blurFineEcho" x="-20%" y="-20%" width="140%" height="140%">
+            <feGaussianBlur stdDeviation="3.5" />
+          </filter>
+        </defs>
+        <path d="M -140 660 C 220 560, 460 740, 840 535 C 1170 356, 1340 465, 1740 245"
+              fill="none" stroke="url(#ribbonEchoLocal)" stroke-width="96" stroke-linecap="round"
+              opacity="0.32" filter="url(#blurWideEcho)" />
+        <path d="M -120 638 C 235 548, 470 718, 845 524 C 1180 348, 1352 448, 1720 262"
+              fill="none" stroke="url(#ribbonEchoLocal)" stroke-width="2.6" stroke-linecap="round"
+              opacity="0.36" filter="url(#blurFineEcho)" />
+      </svg>
+    </div>
+
+    <div class="ambient-vignette"></div>
+    <div class="ambient-grain"></div>
+  </div>
+
+  <!-- Main One-Screen Page Shell -->
+  <div class="page-shell">
+    <!-- Top Navigation -->
+    <header class="site-header">
+      <div class="container">
+        <nav class="nav-bar" aria-label="Primary">
+          <!-- Left: Brand Logo & Name -->
+          <a class="brand" href="#home" aria-label="NeoTech Careers Home">
+            <svg class="brand-mark" viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+              <defs>
+                <linearGradient id="logoStroke" x1="4" y1="4" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#c4b5fd" />
+                  <stop offset="0.52" stop-color="#d946ef" />
+                  <stop offset="1" stop-color="#22d3ee" />
+                </linearGradient>
+                <linearGradient id="logoFill" x1="6" y1="4" x2="34" y2="36" gradientUnits="userSpaceOnUse">
+                  <stop stop-color="#2e1065" stop-opacity="0.88" />
+                  <stop offset="1" stop-color="#083344" stop-opacity="0.92" />
+                </linearGradient>
+              </defs>
+              <path d="M20 3.5L34 9.2V19.6C34 28.4 27.9 34.8 20 37.2C12.1 34.8 6 28.4 6 19.6V9.2L20 3.5Z"
+                    fill="url(#logoFill)" stroke="url(#logoStroke)" stroke-width="1.8" stroke-linejoin="round" />
+              <path d="M14.2 25.5V14.8L25.8 25.2V14.5" stroke="#F8FAFC" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" />
+              <circle cx="25.8" cy="14.5" r="2.2" fill="#22d3ee" />
+            </svg>
+            <span class="brand-name">NeoTech <span>Careers</span></span>
+          </a>
+
+          <!-- Centre Navigation -->
+          <ul class="nav-links" role="list">
+            <li><a class="nav-link is-active" href="#home" aria-current="page">Home</a></li>
+            <li><a class="nav-link" href="#find-jobs" data-toast="Opening curated AI job feed preview…">Find Jobs</a></li>
+            <li><a class="nav-link" href="#companies" data-toast="Browsing verified hiring teams…">Companies</a></li>
+            <li><a class="nav-link" href="#resources" data-toast="Loading NeoTech Career Resources…">Career Resources</a></li>
+            <li><a class="nav-link" href="#about" data-toast="NeoTech Careers — built by NeoTech Ayush.">About Us</a></li>
+          </ul>
+
+          <!-- Right Actions -->
+          <div class="nav-actions">
+            <button class="btn-signin" type="button" data-toast="Sign In portal coming right up.">Sign In</button>
+            <button class="btn-get-started" type="button" data-toast="Welcome to NeoTech Careers — let's build your profile.">Get Started</button>
+          </div>
+
+          <!-- Mobile Hamburger -->
+          <button
+            class="menu-toggle"
+            type="button"
+            aria-label="Toggle navigation menu"
+            aria-expanded="false"
+            aria-controls="mobile-drawer"
+            id="menuToggle"
+          >
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true">
+              <line x1="4" y1="7" x2="20" y2="7" />
+              <line x1="4" y1="12" x2="20" y2="12" />
+              <line x1="4" y1="17" x2="20" y2="17" />
+            </svg>
+          </button>
+        </nav>
+
+        <!-- Mobile Menu Drawer -->
+        <div class="mobile-drawer" id="mobile-drawer" role="region" aria-label="Mobile navigation">
+          <ul class="mobile-nav-list" role="list">
+            <li><a class="mobile-nav-link is-active" href="#home" aria-current="page">Home</a></li>
+            <li><a class="mobile-nav-link" href="#find-jobs" data-toast="Opening curated AI job feed preview…">Find Jobs</a></li>
+            <li><a class="mobile-nav-link" href="#companies" data-toast="Browsing verified hiring teams…">Companies</a></li>
+            <li><a class="mobile-nav-link" href="#resources" data-toast="Loading NeoTech Career Resources…">Career Resources</a></li>
+            <li><a class="mobile-nav-link" href="#about" data-toast="NeoTech Careers — built by NeoTech Ayush.">About Us</a></li>
+          </ul>
+          <div class="mobile-nav-divider"></div>
+          <div class="mobile-nav-actions">
+            <button class="btn-signin" type="button" data-toast="Sign In portal coming right up.">Sign In</button>
+            <button class="btn-get-started" type="button" data-toast="Welcome to NeoTech Careers — let's build your profile.">Get Started</button>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Hero Section -->
+    <main class="hero" id="main-content">
+      <div class="container">
+        <div class="hero-grid" id="home">
+          <!-- Left: Hero Copy -->
+          <div class="hero-copy">
+            <div class="trust-badge">
+              <span class="trust-dot" aria-hidden="true"></span>
+              <span class="trust-text">POWERING THE NEXT GENERATION OF CAREERS</span>
+            </div>
+
+            <h1 class="hero-headline">
+              <span class="headline-line">Your Career.</span>
+              <span class="headline-line">Your Future.</span>
+              <span class="headline-line"><span class="headline-accent">Your Opportunity.</span></span>
+            </h1>
+
+            <p class="hero-sub">
+              Discover opportunities, connect with leading companies and find the right job for your skills. Your next career move starts here.
+            </p>
+
+            <div class="hero-actions">
+              <button class="btn-primary" type="button" data-toast="Exploring AI-matched opportunities for your skills…">
+                <span>Explore Jobs</span>
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M5 12h14" />
+                  <path d="m13 6 6 6-6 6" />
+                </svg>
+              </button>
+
+              <button class="btn-secondary" type="button" data-toast="Opening employer talent workspace…">
+                <span>Hire Talent</span>
+              </button>
+            </div>
+
+            <div class="hero-meta">
+              <span><strong>Connecting Talent with Opportunity.</strong></span>
+              <span class="hero-meta-dot" aria-hidden="true"></span>
+              <span>By NeoTech Ayush</span>
+            </div>
+          </div>
+
+          <!-- Right: Futuristic Glassmorphism Recruitment Workflow Card -->
+          <div class="hero-visual">
+            <section
+              class="workflow-card"
+              id="workflowCard"
+              aria-label="AI recruitment workflow diagram connecting Candidates, Resume, and Job Listings through AI Matching to produce Job Matched, Skills Verified, and Profile Ready outcomes"
+            >
+              <div class="card-spotlight" aria-hidden="true"></div>
+
+              <!-- Minimal Card Top Bar -->
+              <div class="workflow-header">
+                <div class="workflow-title-group">
+                  <span class="window-dots" aria-hidden="true">
+                    <span></span><span></span><span></span>
+                  </span>
+                  <span class="workflow-label">AI Recruitment Pipeline</span>
+                </div>
+                <span class="live-pill">
+                  <span aria-hidden="true"></span>
+                  Live
+                </span>
+              </div>
+
+              <!-- Workflow Stage: Inputs → Hub → Outputs -->
+              <div class="workflow-stage" id="workflowStage">
+                <!-- Dynamic SVG Connectors synchronized to pill coordinates -->
+                <svg class="connector-svg" id="connectorSvg" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                  <g id="connectorBase"></g>
+                  <g id="connectorPulses"></g>
+                </svg>
+
+                <!-- INPUTS -->
+                <div class="flow-col flow-col--inputs" aria-label="Inputs">
+                  <div class="flow-pill input-pill" data-node="in-0">
+                    <span class="pill-icon" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2" />
+                        <circle cx="9" cy="7" r="4" />
+                        <path d="M22 21v-2a4 4 0 0 0-3-3.87" />
+                        <path d="M16 3.13a4 4 0 0 1 0 7.75" />
+                      </svg>
+                    </span>
+                    <span>Candidates</span>
+                  </div>
+
+                  <div class="flow-pill input-pill" data-node="in-1">
+                    <span class="pill-icon" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
+                        <polyline points="14 2 14 8 20 8" />
+                        <line x1="8" y1="13" x2="16" y2="13" />
+                        <line x1="8" y1="17" x2="13" y2="17" />
+                      </svg>
+                    </span>
+                    <span>Resume</span>
+                  </div>
+
+                  <div class="flow-pill input-pill" data-node="in-2">
+                    <span class="pill-icon" aria-hidden="true">
+                      <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                        <rect x="2" y="7" width="20" height="14" rx="2" ry="2" />
+                        <path d="M16 21V5a2 2 0 0 0-2-2h-4a2 2 0 0 0-2 2v16" />
+                      </svg>
+                    </span>
+                    <span>Job Listings</span>
+                  </div>
+                </div>
+
+                <!-- CENTRE: AI Matching Hub -->
+                <div class="ai-hub" id="aiHub">
+                  <div class="hub-ring hub-ring--outer" aria-hidden="true"></div>
+                  <div class="hub-ring hub-ring--inner" aria-hidden="true"></div>
+                  <div class="hub-core">
+                    <svg class="hub-shield" viewBox="0 0 44 44" fill="none" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+                      <defs>
+                        <linearGradient id="hubShieldStroke" x1="6" y1="4" x2="38" y2="40" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#e9d5ff" />
+                          <stop offset="0.48" stop-color="#e879f9" />
+                          <stop offset="1" stop-color="#67e8f9" />
+                        </linearGradient>
+                        <linearGradient id="hubShieldFill" x1="10" y1="6" x2="34" y2="38" gradientUnits="userSpaceOnUse">
+                          <stop stop-color="#7c3aed" stop-opacity="0.38" />
+                          <stop offset="1" stop-color="#06b6d4" stop-opacity="0.35" />
+                        </linearGradient>
+                      </defs>
+                      <path d="M22 3.5L37 9.8V21.2C37 30.8 30.6 37.8 22 40.5C13.4 37.8 7 30.8 7 21.2V9.8L22 3.5Z"
+                            fill="url(#hubShieldFill)" stroke="url(#hubShieldStroke)" stroke-width="2" stroke-linejoin="round" />
+                      <path d="M16 22.5L20 26.5L28.5 17.5" stroke="#ffffff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                    <span class="hub-label">AI MATCHING</span>
+                  </div>
+                </div>
+
+                <!-- OUTPUTS -->
+                <div class="flow-col flow-col--outputs" aria-label="Outputs">
+                  <div class="flow-pill output-pill is-lit" data-node="out-0">
+                    <span class="output-check" aria-hidden="true">&#10003;</span>
+                    <span>Job Matched</span>
+                  </div>
+
+                  <div class="flow-pill output-pill" data-node="out-1">
+                    <span class="output-check" aria-hidden="true">&#10003;</span>
+                    <span>Skills Verified</span>
+                  </div>
+
+                  <div class="flow-pill output-pill" data-node="out-2">
+                    <span class="output-check" aria-hidden="true">&#10003;</span>
+                    <span>Profile Ready</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Bottom of Card -->
+              <div class="workflow-footer">
+                <p class="workflow-footer-text">Smart Recruitment. Better Opportunities.</p>
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Ultra-clean One-Screen Bottom Line -->
+    <footer class="hero-footer">
+      <div class="container">
+        <div class="hero-footer-inner">
+          <p>&copy; 2026 <strong>NeoTech Careers</strong> &middot; AI-Powered Recruitment Platform</p>
+          <ul class="footer-highlights" role="list">
+            <li>Intelligent Skill Matching</li>
+            <li>Verified Opportunities</li>
+            <li>Privacy-First Hiring</li>
+          </ul>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- Interactive Toast Feedback -->
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="toast-dot" aria-hidden="true"></span>
+    <span id="toastMessage"></span>
+  </div>
+
+  <script>
+    (function () {
+      "use strict";
+
+      const prefersReducedMotion = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+
+      /* -------------------------------------------------------------------
+         1. Dynamic SVG Connector Lines (exact pill-to-hub geometry)
+         ------------------------------------------------------------------- */
+      const stage = document.getElementById("workflowStage");
+      const svg = document.getElementById("connectorSvg");
+      const baseGroup = document.getElementById("connectorBase");
+      const pulseGroup = document.getElementById("connectorPulses");
+      const hub = document.getElementById("aiHub");
+      const inputPills = Array.from(document.querySelectorAll(".input-pill"));
+      const outputPills = Array.from(document.querySelectorAll(".output-pill"));
+
+      const SVG_NS = "http://www.w3.org/2000/svg";
+      const pathMap = { in: [], out: [] };
+
+      function makePathEl(d, className, withPathLength) {
+        const el = document.createElementNS(SVG_NS, "path");
+        el.setAttribute("d", d);
+        el.setAttribute("class", className);
+        if (withPathLength) el.setAttribute("pathLength", "100");
+        return el;
+      }
+
+      function buildConnectors() {
+        if (!stage || !hub || !baseGroup || !pulseGroup) return;
+
+        const stageRect = stage.getBoundingClientRect();
+        if (stageRect.width === 0 || stageRect.height === 0) return;
+
+        svg.setAttribute("viewBox", `0 0 ${stageRect.width} ${stageRect.height}`);
+        baseGroup.innerHTML = "";
+        pulseGroup.innerHTML = "";
+        pathMap.in = [];
+        pathMap.out = [];
+
+        const hubCore = hub.querySelector(".hub-core") || hub;
+        const hubRect = hubCore.getBoundingClientRect();
+        const isStacked = window.innerWidth <= 580;
+
+        const rel = (rect) => ({
+          left: rect.left - stageRect.left,
+          right: rect.right - stageRect.left,
+          top: rect.top - stageRect.top,
+          bottom: rect.bottom - stageRect.top,
+          cx: rect.left - stageRect.left + rect.width / 2,
+          cy: rect.top - stageRect.top + rect.height / 2,
+        });
+
+        const h = rel(hubRect);
+
+        // Input pills -> AI Hub
+        inputPills.forEach((pill, i) => {
+          const p = rel(pill.getBoundingClientRect());
+          let d;
+
+          if (isStacked) {
+            const x1 = p.cx;
+            const y1 = p.bottom;
+            const x2 = h.cx + (i - 1) * 20;
+            const y2 = h.top + 4;
+            const dy = Math.max(18, (y2 - y1) * 0.52);
+            d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          } else {
+            const x1 = p.right;
+            const y1 = p.cy;
+            const x2 = h.left + 2;
+            const y2 = h.cy + (i - 1) * 20;
+            const dx = Math.max(22, (x2 - x1) * 0.52);
+            d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          }
+
+          const base = makePathEl(d, "conn-base is-input", false);
+          const pulse = makePathEl(d, `conn-pulse conn-pulse--in delay-${i + 1}`, true);
+          baseGroup.appendChild(base);
+          if (!prefersReducedMotion) pulseGroup.appendChild(pulse);
+          pathMap.in.push(base);
+        });
+
+        // AI Hub -> Output pills
+        outputPills.forEach((pill, i) => {
+          const p = rel(pill.getBoundingClientRect());
+          let d;
+
+          if (isStacked) {
+            const x1 = h.cx + (i - 1) * 20;
+            const y1 = h.bottom - 4;
+            const x2 = p.cx;
+            const y2 = p.top;
+            const dy = Math.max(18, (y2 - y1) * 0.52);
+            d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${x1.toFixed(1)} ${(y1 + dy).toFixed(1)}, ${x2.toFixed(1)} ${(y2 - dy).toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          } else {
+            const x1 = h.right - 2;
+            const y1 = h.cy + (i - 1) * 20;
+            const x2 = p.left;
+            const y2 = p.cy;
+            const dx = Math.max(22, (x2 - x1) * 0.52);
+            d = `M ${x1.toFixed(1)} ${y1.toFixed(1)} C ${(x1 + dx).toFixed(1)} ${y1.toFixed(1)}, ${(x2 - dx).toFixed(1)} ${y2.toFixed(1)}, ${x2.toFixed(1)} ${y2.toFixed(1)}`;
+          }
+
+          const base = makePathEl(d, "conn-base is-output", false);
+          const pulse = makePathEl(d, `conn-pulse conn-pulse--out delay-${i + 1}`, true);
+          baseGroup.appendChild(base);
+          if (!prefersReducedMotion) pulseGroup.appendChild(pulse);
+          pathMap.out.push(base);
+        });
+
+        syncActiveOutputConnector(activeOutputIdx);
+      }
+
+      /* -------------------------------------------------------------------
+         2. Sequential Output Pill Illumination Loop
+         ------------------------------------------------------------------- */
+      let activeOutputIdx = 0;
+
+      function syncActiveOutputConnector(idx) {
+        pathMap.out.forEach((el, i) => {
+          el.classList.toggle("is-active", i === idx);
+        });
+      }
+
+      function setLitOutput(idx) {
+        activeOutputIdx = idx;
+        outputPills.forEach((pill, i) => {
+          pill.classList.toggle("is-lit", i === idx);
+        });
+        syncActiveOutputConnector(idx);
+      }
+
+      let cycleTimer = null;
+      let hoverPaused = false;
+
+      function startOutputCycle() {
+        if (prefersReducedMotion) {
+          outputPills.forEach((pill) => pill.classList.add("is-lit"));
+          return;
+        }
+        clearInterval(cycleTimer);
+        cycleTimer = setInterval(() => {
+          if (hoverPaused) return;
+          setLitOutput((activeOutputIdx + 1) % outputPills.length);
+        }, 1850);
+      }
+
+      // Hover highlights on pills illuminate their matching path
+      inputPills.forEach((pill, i) => {
+        pill.addEventListener("mouseenter", () => {
+          if (pathMap.in[i]) pathMap.in[i].classList.add("is-highlighted");
+        });
+        pill.addEventListener("mouseleave", () => {
+          if (pathMap.in[i]) pathMap.in[i].classList.remove("is-highlighted");
+        });
+      });
+
+      outputPills.forEach((pill, i) => {
+        pill.addEventListener("mouseenter", () => {
+          hoverPaused = true;
+          setLitOutput(i);
+          if (pathMap.out[i]) pathMap.out[i].classList.add("is-highlighted");
+        });
+        pill.addEventListener("mouseleave", () => {
+          hoverPaused = false;
+          if (pathMap.out[i]) pathMap.out[i].classList.remove("is-highlighted");
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         3. Interactive Glass Spotlight on Workflow Card
+         ------------------------------------------------------------------- */
+      const card = document.getElementById("workflowCard");
+      if (card && !prefersReducedMotion) {
+        card.addEventListener("pointermove", (e) => {
+          const rect = card.getBoundingClientRect();
+          const x = ((e.clientX - rect.left) / rect.width) * 100;
+          const y = ((e.clientY - rect.top) / rect.height) * 100;
+          card.style.setProperty("--mx", `${x.toFixed(1)}%`);
+          card.style.setProperty("--my", `${y.toFixed(1)}%`);
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         4. Mobile Menu Toggle
+         ------------------------------------------------------------------- */
+      const menuToggle = document.getElementById("menuToggle");
+      const mobileDrawer = document.getElementById("mobile-drawer");
+
+      function closeMobileMenu() {
+        if (!menuToggle || !mobileDrawer) return;
+        menuToggle.setAttribute("aria-expanded", "false");
+        mobileDrawer.classList.remove("is-open");
+      }
+
+      if (menuToggle && mobileDrawer) {
+        menuToggle.addEventListener("click", () => {
+          const isOpen = menuToggle.getAttribute("aria-expanded") === "true";
+          menuToggle.setAttribute("aria-expanded", String(!isOpen));
+          mobileDrawer.classList.toggle("is-open", !isOpen);
+        });
+
+        document.addEventListener("keydown", (e) => {
+          if (e.key === "Escape") closeMobileMenu();
+        });
+
+        document.addEventListener("click", (e) => {
+          if (
+            mobileDrawer.classList.contains("is-open") &&
+            !mobileDrawer.contains(e.target) &&
+            !menuToggle.contains(e.target)
+          ) {
+            closeMobileMenu();
+          }
+        });
+      }
+
+      /* -------------------------------------------------------------------
+         5. Subtle Interactive Toast Feedback for Buttons & Nav Links
+         ------------------------------------------------------------------- */
+      const toast = document.getElementById("toast");
+      const toastMsg = document.getElementById("toastMessage");
+      let toastTimeout = null;
+
+      function showToast(message) {
+        if (!toast || !toastMsg) return;
+        toastMsg.textContent = message;
+        toast.classList.add("is-visible");
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toast.classList.remove("is-visible");
+        }, 2800);
+      }
+
+      document.querySelectorAll("[data-toast]").forEach((el) => {
+        el.addEventListener("click", (e) => {
+          if (el.tagName === "A") e.preventDefault();
+          showToast(el.getAttribute("data-toast"));
+          closeMobileMenu();
+        });
+      });
+
+      /* -------------------------------------------------------------------
+         6. Initialize & Keep Connectors Synced on Resize / Font Load
+         ------------------------------------------------------------------- */
+      let rafId = null;
+      function scheduleRebuild() {
+        if (rafId) cancelAnimationFrame(rafId);
+        rafId = requestAnimationFrame(buildConnectors);
+      }
+
+      if ("ResizeObserver" in window && stage) {
+        const ro = new ResizeObserver(scheduleRebuild);
+        ro.observe(stage);
+      }
+      window.addEventListener("resize", scheduleRebuild, { passive: true });
+      window.addEventListener("load", () => {
+        scheduleRebuild();
+        setTimeout(scheduleRebuild, 350);
+      });
+      if (document.fonts && document.fonts.ready) {
+        document.fonts.ready.then(scheduleRebuild);
+      }
+
+      const heroVisual = document.querySelector(".hero-visual");
+      if (heroVisual) {
+        heroVisual.addEventListener("animationend", scheduleRebuild, { once: true });
+      }
+
+      // First draw (and repeat right after card entrance settles)
+      scheduleRebuild();
+      setTimeout(scheduleRebuild, 1050);
+      startOutputCycle();
+    })();
+  </script>
+</body>
+</html>
