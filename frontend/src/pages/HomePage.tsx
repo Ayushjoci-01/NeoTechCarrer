@@ -8,12 +8,14 @@ import {
   Flame,
   Heart,
   MapPin,
+  Play,
   Sparkles,
   X,
   Zap,
 } from "lucide-react";
 import { TiltCard } from "../components/TiltCard";
 import { CompanyAvatar } from "../components/CompanyAvatar";
+import { AppTourVideo } from "../components/AppTourVideo";
 import { useApp } from "../context/AppContext";
 import { getDaysLeftInfo } from "../lib/url";
 
@@ -328,6 +330,14 @@ export function HomePage() {
               <Bookmark className="h-4 w-4 text-[#EC4899]" />
               Saved Jobs{savedJobIds.length > 0 ? ` (${savedJobIds.length})` : ""}
             </Link>
+
+            <a
+              href="#how-it-works-tour"
+              className="w-full sm:w-auto inline-flex items-center justify-center gap-2 rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/10 px-6 py-3.5 text-sm sm:text-base font-semibold text-cyan-200 hover:bg-[#22D3EE]/20 transition backdrop-blur-md"
+            >
+              <Play className="h-4 w-4 fill-current" />
+              Watch Tour
+            </a>
           </div>
 
           <div className="mt-7 flex flex-wrap items-center justify-center lg:justify-start gap-x-5 gap-y-2 text-xs text-slate-400">
@@ -578,6 +588,9 @@ export function HomePage() {
           </motion.div>
         ))}
       </section>
+
+      {/* Interactive 16-Second App Walkthrough Video */}
+      <AppTourVideo />
 
       {/* Job-Seeker Feature Cards */}
       <section className="mt-16 grid grid-cols-1 md:grid-cols-2 gap-6">
