@@ -22,10 +22,8 @@ import {
   X,
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
-import { SwipeGateModal } from "../components/SwipeGateModal";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
-import { REASONING_QUESTIONS, type ReasoningQuestion } from "../data/reasoningQuestions";
 import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
@@ -280,20 +278,16 @@ export function ExploreJobsPage() {
   const navigate = useNavigate();
   const {
     user,
-    isRecruiter,
     seekerPreferencesMap,
     jobs,
     appliedJobIds,
     passedJobIds,
     savedJobIds,
     jobHistory,
-    totalSwipes,
-    paidSwipesRemaining,
     swipeJob,
     undoJobSwipe,
     resetJobDeck,
     toggleSaveJob,
-    unlockSwipePro,
   } = useApp();
 
   const seekerQual =
@@ -310,8 +304,6 @@ export function ExploreJobsPage() {
   const [sectionFilter, setSectionFilter] = useState<(typeof JOB_SECTIONS)[number]>("All");
   const [qualFilter, setQualFilter] = useState<string>(seekerQual);
   const [stateFilter, setStateFilter] = useState<string>(seekerState);
-  const [pendingSwipe, setPendingSwipe] = useState<{ job: Job; dir: "left" | "right" } | null>(null);
-  const [gateQuestion, setGateQuestion] = useState<ReasoningQuestion>(REASONING_QUESTIONS[0]);
 
   useEffect(() => {
     if (seekerQual && seekerQual !== "All") {
@@ -325,7 +317,7 @@ export function ExploreJobsPage() {
     }
   }, [seekerState]);
 
-  const executeSwipe = (job: Job, dir: "left" | "right") => {
+  const attemptSwipe = (job: Job, dir: "left" | "right") => {
     swipeJob(job.id, dir);
     if (dir === "right") {
       const safeUrl = normalizeExternalUrl(job.applyUrl);
@@ -333,20 +325,6 @@ export function ExploreJobsPage() {
         window.open(safeUrl, "_blank", "noopener,noreferrer");
       }
     }
-  };
-
-  const attemptSwipe = (job: Job, dir: "left" | "right") => {
-    if (isRecruiter || totalSwipes < 10) {
-      executeSwipe(job, dir);
-      return;
-    }
-    if (totalSwipes >= 30 && paidSwipesRemaining > 0) {
-      executeSwipe(job, dir);
-      return;
-    }
-    const nextIdx = totalSwipes % REASONING_QUESTIONS.length;
-    setGateQuestion(REASONING_QUESTIONS[nextIdx]);
-    setPendingSwipe({ job, dir });
   };
 
   const deck = useMemo(() => {
@@ -480,25 +458,6 @@ export function ExploreJobsPage() {
           </span>
           <span className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-slate-300">
             {deck.length} Remaining
-          </span>
-          <span
-            className={`rounded-full border px-3 py-1 font-semibold ${
-              paidSwipesRemaining > 0
-                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                : totalSwipes >= 30
-                  ? "border-rose-400/45 bg-rose-500/15 text-rose-200"
-                  : totalSwipes >= 10
-                    ? "border-amber-400/45 bg-amber-500/15 text-amber-200"
-                    : "border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-purple-200"
-            }`}
-          >
-            {paidSwipesRemaining > 0
-              ? `${paidSwipesRemaining} Paid Swipes Left`
-              : totalSwipes >= 30
-                ? "30+ Used · ₹100 for 50 Swipes"
-                : totalSwipes >= 10
-                  ? `Reasoning Unlock (${totalSwipes}/30)`
-                  : `${10 - totalSwipes} Free Swipes Left`}
           </span>
         </div>
 
@@ -658,27 +617,6 @@ export function ExploreJobsPage() {
           <strong className="text-slate-200">↑ Job Details</strong>
         </p>
       </div>
-
-      {pendingSwipe && (
-        <SwipeGateModal
-          mode={totalSwipes >= 30 ? "payment" : "reasoning"}
-          swipeNumber={totalSwipes + 1}
-          question={gateQuestion}
-          onClose={() => setPendingSwipe(null)}
-          onChangeQuestion={setGateQuestion}
-          onReasoningSolved={() => {
-            const target = pendingSwipe;
-            setPendingSwipe(null);
-            executeSwipe(target.job, target.dir);
-          }}
-          onPaymentSubmitted={(receipt) => {
-            unlockSwipePro(receipt);
-            const target = pendingSwipe;
-            setPendingSwipe(null);
-            executeSwipe(target.job, target.dir);
-          }}
-        />
-      )}
     </div>
   );
 }
