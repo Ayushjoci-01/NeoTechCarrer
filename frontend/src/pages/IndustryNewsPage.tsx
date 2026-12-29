@@ -314,6 +314,7 @@ export function IndustryNewsPage() {
   const [items, setItems] = useState<NewsCardItem[]>([]);
   const [source, setSource] = useState<"google" | "curated">("google");
   const [loading, setLoading] = useState(true);
+  const [loadingMore, setLoadingMore] = useState(false);
   const [activeCat, setActiveCat] = useState<"All" | NewsCategory>("All");
   const [statusNote, setStatusNote] = useState("");
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
@@ -429,7 +430,86 @@ export function IndustryNewsPage() {
     [todayKey]
   );
 
-  // Initial fetch + continuous AI auto-refresh every 15 minutes
+  // Automatically fetch more fresh AI news so the swipe deck is infinite
+  const fetchMoreNews = useCallback(async () => {
+    if (loading || loadingMore) return;
+    setLoadingMore(true);
+
+    const apiKey = (import.meta.env.VITE_GOOGLE_NEWS_API_KEY || "").trim();
+    const existingTitles = new Set(items.map((i) => i.title.toLowerCase()));
+
+    try {
+      if (!apiKey) throw new Error("No API key");
+
+      const excludeList = items
+        .slice(0, 15)
+        .map((i) => i.title)
+        .join(" | ");
+      const focusCat = activeCat === "All" ? "Technology, AI, Business, Industry, and Stock Market" : activeCat;
+      const prompt = `Search today's latest news (${todayKey}) strictly about ${focusCat} (no jobs or recruitment). Provide 8 NEW stories NOT in this list: [${excludeList}]. Return ONLY a valid JSON array where each object has: "category" ("Tech" | "AI" | "Business" | "Industry" | "Stock Market"), "title" (concise headline), "description" (1-2 sentence summary), and "url" (article URL).`;
+
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+          apiKey
+        )}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            contents: [{ parts: [{ text: prompt }] }],
+            tools: [{ google_search: {} }],
+            generationConfig: { temperature: 0.7 },
+          }),
+        }
+      );
+
+      if (!res.ok) throw new Error(`API ${res.status}`);
+      const data = (await res.json()) as {
+        candidates?: Array<{
+          content?: { parts?: Array<{ text?: string }> };
+          groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string } }> };
+        }>;
+      };
+      const rawText = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "";
+      const groundingUrls =
+        data.candidates?.[0]?.groundingMetadata?.groundingChunks
+          ?.map((c) => c.web?.uri || "")
+          .filter(Boolean) || [];
+
+      const parsed = extractJsonArray(rawText, groundingUrls).filter(
+        (n) => !existingTitles.has(n.title.toLowerCase())
+      );
+
+      if (parsed.length > 0) {
+        setItems((prev) => {
+          const next = [...prev, ...parsed];
+          localStorage.setItem(
+            STORAGE_KEY,
+            JSON.stringify({ date: todayKey, fetchedAt: Date.now(), source: "google", items: next })
+          );
+          return next;
+        });
+        setSource("google");
+        setLoadingMore(false);
+        return;
+      }
+      throw new Error("Empty batch");
+    } catch {
+      // Infinite fallback: re-queue day-rotated fallback cards with fresh unique IDs so deck never ends
+      const daySeed = Number(todayKey.replace(/-/g, "")) % FALLBACK_NEWS.length;
+      const rotated = [...FALLBACK_NEWS.slice(daySeed), ...FALLBACK_NEWS.slice(0, daySeed)].map(
+        (f, idx) => ({
+          ...f,
+          id: `inf-${Date.now()}-${idx}`,
+        })
+      );
+      setItems((prev) => [...prev, ...rotated]);
+    } finally {
+      setLoadingMore(false);
+    }
+  }, [loading, loadingMore, items, activeCat, todayKey]);
+
+  // Initial fetch + continuous AI auto-refresh every 15 minutes + midnight daily reset
   useEffect(() => {
     fetchDailyNews(false);
     const intervalId = window.setInterval(() => {
@@ -443,6 +523,13 @@ export function IndustryNewsPage() {
       .filter((item) => (activeCat === "All" ? true : item.category === activeCat))
       .filter((item) => (showSavedOnly ? savedIds.includes(item.id) : !swipedIds.includes(item.id)));
   }, [items, activeCat, showSavedOnly, savedIds, swipedIds]);
+
+  // Trigger infinite loading automatically when 2 or fewer cards remain
+  useEffect(() => {
+    if (!loading && !showSavedOnly && filtered.length <= 2) {
+      fetchMoreNews();
+    }
+  }, [loading, showSavedOnly, filtered.length, fetchMoreNews]);
 
   const topNews = filtered[0] ?? null;
 
@@ -640,7 +727,7 @@ export function IndustryNewsPage() {
               {savedIds.length} Saved
             </span>
             <span className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-slate-300">
-              {filtered.length} Remaining
+              {loadingMore ? "Loading fresh AI news…" : `${filtered.length} Queued · Infinite`}
             </span>
           </div>
 
