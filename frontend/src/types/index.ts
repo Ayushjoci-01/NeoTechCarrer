@@ -13,6 +13,7 @@ export interface Job {
   logoInitials: string;
   companyImageUrl?: string;
   location: string;
+  locations?: string[];
   officeLocation?: string;
   workMode: WorkMode;
   salaryRange: string;

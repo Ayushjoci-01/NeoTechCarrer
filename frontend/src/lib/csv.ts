@@ -113,12 +113,24 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
     );
     const qualification = qualifications[0] || "Any Graduate";
 
+    const rawLoc = get(["joblocations", "locations", "joblocation", "location", "city"]) || "Remote";
+    const locations = Array.from(
+      new Set(
+        rawLoc
+          .split(/[;|,]/)
+          .map((l) => l.trim())
+          .filter(Boolean)
+      )
+    );
+    const locationStr = locations.length > 0 ? locations.join(", ") : "Remote";
+
     out.push({
       title,
       company,
       logoInitials,
       companyImageUrl: normalizeExternalUrl(get(["companyimageurl", "imageurl", "logo"])) || undefined,
-      location: get(["joblocation", "location", "city"]) || "Remote",
+      location: locationStr,
+      locations: locations.length > 0 ? locations : ["Remote"],
       officeLocation: get(["officelocation", "office"]) || undefined,
       workMode,
       jobCategory,
