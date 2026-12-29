@@ -309,6 +309,56 @@ function DraggableNewsCard({
   );
 }
 
+async function fetchLiveFallbackNews(category: "All" | NewsCategory): Promise<NewsCardItem[]> {
+  // Fetch live Google News RSS via rss2json for real, continuously updated daily headlines
+  const topicMap: Record<NewsCategory, string> = {
+    Tech: "TECHNOLOGY",
+    AI: "TECHNOLOGY",
+    Business: "BUSINESS",
+    Industry: "BUSINESS",
+    "Stock Market": "BUSINESS",
+  };
+  const topic = category === "All" ? "TECHNOLOGY" : topicMap[category];
+  const rssUrl = `https://news.google.com/rss/headlines/section/topic/${topic}?hl=en-IN&gl=IN&ceid=IN:en`;
+  const endpoint = `https://api.rss2json.com/v1/api.json?rss_url=${encodeURIComponent(rssUrl)}`;
+
+  const res = await fetch(endpoint);
+  if (!res.ok) throw new Error("RSS fetch failed");
+  const data = (await res.json()) as {
+    status?: string;
+    items?: Array<{ title?: string; description?: string; link?: string }>;
+  };
+  if (data.status !== "ok" || !Array.isArray(data.items) || data.items.length === 0) {
+    throw new Error("No RSS items");
+  }
+
+  const cats: NewsCategory[] = ["Tech", "AI", "Business", "Industry", "Stock Market"];
+  return data.items.slice(0, 12).map((item, idx) => {
+    const cleanTitle = (item.title || "Industry Update").replace(/\s*-\s*[^-]+$/, "").trim();
+    const rawDesc = (item.description || "").replace(/<[^>]+>/g, " ").replace(/\s+/g, " ").trim();
+    const cleanDesc =
+      rawDesc && rawDesc.length > 20
+        ? rawDesc.slice(0, 180)
+        : `Latest ${topic.toLowerCase()} coverage: ${cleanTitle}. Tap Read Full Article to open the complete story.`;
+    const assignedCat =
+      category !== "All"
+        ? category
+        : /ai|artificial intelligence|openai|gemini|llm/i.test(cleanTitle)
+          ? "AI"
+          : /stock|nifty|sensex|nasdaq|market|shares/i.test(cleanTitle)
+            ? "Stock Market"
+            : cats[idx % cats.length];
+
+    return {
+      id: `live-${Date.now()}-${idx}`,
+      category: assignedCat,
+      title: cleanTitle,
+      description: cleanDesc,
+      articleUrl: buildArticleUrl(item.link, cleanTitle),
+    };
+  });
+}
+
 export function IndustryNewsPage() {
   const todayKey = getTodayDateKey();
   const [items, setItems] = useState<NewsCardItem[]>([]);
@@ -413,16 +463,29 @@ export function IndustryNewsPage() {
         setSwipedIds([]);
         setHistory([]);
       } catch {
-        const cache: DailyNewsCache = {
-          date: todayKey,
-          fetchedAt: Date.now(),
-          source: "curated",
-          items: FALLBACK_NEWS,
-        };
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
-        setItems(FALLBACK_NEWS);
-        setSource("curated");
-        setStatusNote("Showing today's curated tech, AI, business & market highlights.");
+        try {
+          const liveRss = await fetchLiveFallbackNews(activeCat);
+          const cache: DailyNewsCache = {
+            date: todayKey,
+            fetchedAt: Date.now(),
+            source: "google",
+            items: liveRss,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+          setItems(liveRss);
+          setSource("google");
+        } catch {
+          const cache: DailyNewsCache = {
+            date: todayKey,
+            fetchedAt: Date.now(),
+            source: "curated",
+            items: FALLBACK_NEWS,
+          };
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
+          setItems(FALLBACK_NEWS);
+          setSource("curated");
+          setStatusNote("Showing today's curated tech, AI, business & market highlights.");
+        }
       } finally {
         setLoading(false);
       }
@@ -803,7 +866,10 @@ export function IndustryNewsPage() {
             </span>
           </div>
 
-          <div className="relative h-[430px] sm:h-[450px] w-full max-w-[440px]">
+          <div
+            className="relative w-full max-w-[440px] shrink-0"
+            style={{ height: "450px", minHeight: "450px" }}
+          >
             {filtered.length === 0 ? (
               <div className="glass flex h-full flex-col items-center justify-center rounded-[28px] p-8 text-center">
                 <Sparkles className="h-10 w-10 text-[#22D3EE] mb-3" />
