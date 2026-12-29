@@ -1,12 +1,12 @@
 import React from "react";
 import { Link } from "react-router-dom";
-import { ArrowUpRight, Bookmark, CheckCircle2, Clock, ExternalLink, MapPin, Trash2 } from "lucide-react";
+import { ArrowUpRight, Bookmark, CheckCircle2, Clock, ExternalLink, MapPin, Share2, Trash2 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink } from "../lib/url";
 
 export function SavedJobsPage() {
-  const { jobs, savedJobIds, appliedJobIds, toggleSaveJob, swipeJob } = useApp();
+  const { jobs, savedJobIds, appliedJobIds, toggleSaveJob, swipeJob, notify } = useApp();
   const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
 
   return (
@@ -100,6 +100,14 @@ export function SavedJobsPage() {
                   >
                     <ArrowUpRight className="h-4 w-4" />
                   </Link>
+                  <button
+                    type="button"
+                    onClick={() => shareJobLink(job, notify)}
+                    className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:border-[#22D3EE]/50 hover:text-[#22D3EE]"
+                    title="Share job"
+                  >
+                    <Share2 className="h-4 w-4" />
+                  </button>
                   <button
                     type="button"
                     onClick={() => toggleSaveJob(job.id)}

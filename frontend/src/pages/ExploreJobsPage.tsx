@@ -18,13 +18,14 @@ import {
   MapPin,
   RotateCcw,
   Search,
+  Share2,
   Sparkles,
   X,
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
-import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
 const JOB_SECTIONS = ["All", "Full-time", "Part-time", "Internship", "Job Portal", "Government Job"] as const;
@@ -65,6 +66,7 @@ interface DraggableJobCardProps {
   onSwipe: (dir: "left" | "right") => void;
   onOpenDetails: () => void;
   onToggleSave: () => void;
+  onShare: () => void;
 }
 
 function DraggableJobCard({
@@ -75,6 +77,7 @@ function DraggableJobCard({
   onSwipe,
   onOpenDetails,
   onToggleSave,
+  onShare,
 }: DraggableJobCardProps) {
   const x = useMotionValue(0);
   const y = useMotionValue(0);
@@ -216,6 +219,16 @@ function DraggableJobCard({
           >
             <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
           </button>
+          <button
+            type="button"
+            onPointerDown={(e) => e.stopPropagation()}
+            onClick={onShare}
+            aria-label="Share job"
+            title="Share job"
+            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:border-[#22D3EE]/50 hover:text-[#22D3EE] transition"
+          >
+            <Share2 className="h-4 w-4" />
+          </button>
         </div>
       </div>
 
@@ -288,6 +301,7 @@ export function ExploreJobsPage() {
     undoJobSwipe,
     resetJobDeck,
     toggleSaveJob,
+    notify,
   } = useApp();
 
   const seekerQual =
@@ -555,6 +569,7 @@ export function ExploreJobsPage() {
                       onSwipe={(dir) => attemptSwipe(job, dir)}
                       onOpenDetails={() => navigate(`/jobs/${job.id}`)}
                       onToggleSave={() => toggleSaveJob(job.id)}
+                      onShare={() => shareJobLink(job, notify)}
                     />
                   );
                 })}

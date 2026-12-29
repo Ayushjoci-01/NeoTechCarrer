@@ -24,6 +24,30 @@ export function getHostnameLabel(raw?: string | null): string {
   }
 }
 
+export async function shareJobLink(
+  job: { id: string; title: string; company: string; salaryRange?: string },
+  notify: (message: string, tone?: "info" | "success" | "error") => void
+): Promise<void> {
+  const url = `${window.location.origin}/jobs/${job.id}`;
+  const text = `${job.title} at ${job.company}${job.salaryRange ? ` (${job.salaryRange})` : ""} — Apply on NeoTech Career Opportunities`;
+
+  if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+    try {
+      await navigator.share({ title: `${job.title} · ${job.company}`, text, url });
+      return;
+    } catch (err) {
+      if (err instanceof Error && err.name === "AbortError") return;
+    }
+  }
+
+  try {
+    await navigator.clipboard.writeText(`${text}\n${url}`);
+    notify("Job link copied to clipboard!", "success");
+  } catch {
+    notify(`Share link: ${url}`, "info");
+  }
+}
+
 export function daysFromNowIso(days: number): string {
   const d = new Date();
   d.setHours(0, 0, 0, 0);

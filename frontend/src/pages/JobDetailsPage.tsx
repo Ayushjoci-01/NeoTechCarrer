@@ -1,14 +1,14 @@
 import React from "react";
 import { Link, useNavigate, useParams } from "react-router-dom";
-import { ArrowLeft, Bookmark, Briefcase, CheckCircle2, Clock, ExternalLink, MapPin, Sparkles } from "lucide-react";
+import { ArrowLeft, Bookmark, Briefcase, CheckCircle2, Clock, ExternalLink, MapPin, Share2, Sparkles } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { formatDeadlineDate, getDaysLeftInfo, getHostnameLabel, normalizeExternalUrl } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, getHostnameLabel, normalizeExternalUrl, shareJobLink } from "../lib/url";
 
 export function JobDetailsPage() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const { jobs, appliedJobIds, savedJobIds, swipeJob, toggleSaveJob } = useApp();
+  const { jobs, appliedJobIds, savedJobIds, swipeJob, toggleSaveJob, notify } = useApp();
 
   const job = jobs.find((j) => j.id === id);
   if (!job) {
@@ -70,6 +70,14 @@ export function JobDetailsPage() {
           </div>
 
           <div className="flex items-center gap-2.5">
+            <button
+              type="button"
+              onClick={() => shareJobLink(job, notify)}
+              className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-sm font-semibold text-white hover:border-[#22D3EE]/50 hover:text-[#22D3EE] transition"
+            >
+              <Share2 className="h-4 w-4" />
+              Share
+            </button>
             <button
               type="button"
               onClick={() => toggleSaveJob(job.id)}
