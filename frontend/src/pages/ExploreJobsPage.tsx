@@ -115,9 +115,11 @@ function DraggableJobCard({
       dragElastic={0.85}
       onDragEnd={isTop ? handleDragEnd : undefined}
       whileDrag={{ cursor: "grabbing" }}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] border border-white/15 bg-gradient-to-br ${ACCENT_GLOW[job.accent]} p-6 shadow-[0_32px_90px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)] backdrop-blur-2xl select-none touch-none ${
-        isTop ? "cursor-grab" : ""
-      }`}
+      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] border bg-gradient-to-br ${ACCENT_GLOW[job.accent]} p-6 backdrop-blur-2xl select-none touch-none ${
+        isTop && job.isTrending
+          ? "border-orange-400/70 shadow-[0_0_55px_rgba(249,115,22,0.42),0_32px_90px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,210,140,0.28)]"
+          : "border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
+      } ${isTop ? "cursor-grab" : ""}`}
     >
       {/* Dynamic drag stamps */}
       {isTop && (
@@ -452,6 +454,49 @@ export function ExploreJobsPage() {
         </div>
 
         <div className="relative h-[500px] sm:h-[520px] w-full max-w-[440px]">
+          {/* Animated outer fire aura when top card is marked Trending */}
+          {topJob?.isTrending && (
+            <div aria-hidden="true" className="pointer-events-none absolute -inset-4 z-0">
+              <motion.div
+                animate={{
+                  opacity: [0.55, 0.92, 0.65, 0.95, 0.55],
+                  scale: [0.99, 1.025, 1.0, 1.03, 0.99],
+                }}
+                transition={{ repeat: Infinity, duration: 2.2, ease: "easeInOut" }}
+                className="absolute inset-0 rounded-[38px] bg-gradient-to-t from-red-600/45 via-orange-500/35 to-amber-400/30 blur-2xl"
+              />
+              <motion.div
+                animate={{
+                  opacity: [0.4, 0.85, 0.5],
+                  y: [0, -6, 0],
+                }}
+                transition={{ repeat: Infinity, duration: 1.6, ease: "easeInOut" }}
+                className="absolute -inset-1 rounded-[34px] border border-orange-400/45 shadow-[0_0_40px_rgba(249,115,22,0.5)]"
+              />
+              {[0, 1, 2, 3, 4, 5].map((ember) => (
+                <motion.span
+                  key={ember}
+                  animate={{
+                    y: [0, -34 - ember * 6],
+                    x: [0, ember % 2 === 0 ? 10 : -10],
+                    opacity: [0, 0.95, 0],
+                    scale: [0.6, 1.25, 0.3],
+                  }}
+                  transition={{
+                    repeat: Infinity,
+                    duration: 1.5 + ember * 0.22,
+                    delay: ember * 0.25,
+                    ease: "easeOut",
+                  }}
+                  style={{
+                    left: `${12 + ember * 15}%`,
+                    top: ember % 2 === 0 ? "6%" : "88%",
+                  }}
+                  className="absolute h-2 w-2 rounded-full bg-gradient-to-t from-orange-500 to-amber-300 shadow-[0_0_10px_rgba(251,146,60,0.9)]"
+                />
+              ))}
+            </div>
+          )}
           {deck.length === 0 ? (
             <div className="glass flex h-full flex-col items-center justify-center rounded-[28px] p-8 text-center">
               <Sparkles className="h-10 w-10 text-[#22D3EE] mb-3" />
