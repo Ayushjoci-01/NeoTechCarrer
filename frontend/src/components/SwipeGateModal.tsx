@@ -124,12 +124,12 @@ export function SwipeGateModal({
         {mode === "reasoning" ? (
           <div>
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/15 px-3 py-1 text-xs font-semibold text-cyan-200 mb-3">
-              <Brain className="h-3.5 w-3.5" /> Unlock Right Swipe #{swipeNumber} (Reasoning · {swipeNumber}/30)
+              <Brain className="h-3.5 w-3.5" /> Unlock Swipe #{swipeNumber} (Reasoning · {swipeNumber}/30)
             </span>
 
             <h2 className="text-xl font-extrabold text-white">Answer to Unlock Next Job</h2>
             <p className="mt-1 text-xs text-slate-400">
-              Your first 10 right swipes were free. Solve this reasoning question to unlock the next job!
+              Your first 10 swipes were free. Solve this reasoning question to unlock the next job!
             </p>
 
             <div className="mt-5 rounded-2xl border border-white/10 bg-white/[0.04] p-4">
@@ -176,13 +176,13 @@ export function SwipeGateModal({
         ) : (
           <form onSubmit={handlePaymentSubmit} className="space-y-4">
             <span className="inline-flex items-center gap-1.5 rounded-full border border-[#EC4899]/40 bg-[#EC4899]/15 px-3 py-1 text-xs font-semibold text-pink-200">
-              <CreditCard className="h-3.5 w-3.5" /> 30+ Right Swipes Used · Unlock 50 Swipes
+              <CreditCard className="h-3.5 w-3.5" /> 30+ Swipes Used · Unlock 50 Swipes
             </span>
 
             <div>
               <h2 className="text-xl font-extrabold text-white">Pay ₹{SWIPE_PRO_FEE} for 50 Swipes</h2>
               <p className="mt-1 text-xs text-slate-400">
-                Send ₹{SWIPE_PRO_FEE} to the UPI ID below and submit your payment receipt to unlock 50 more right swipes.
+                Send ₹{SWIPE_PRO_FEE} to the UPI ID below and submit your payment receipt to unlock 50 more swipes.
               </p>
             </div>
 

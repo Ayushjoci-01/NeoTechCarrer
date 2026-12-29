@@ -398,10 +398,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? Array.from(new Set([jobId, ...prev.passedJobIds]))
             : prev.passedJobIds.filter((id) => id !== jobId);
 
-        const isRight = direction === "right";
-        const nextTotalSwipes = isRight ? prev.totalSwipes + 1 : prev.totalSwipes;
+        const nextTotalSwipes = prev.totalSwipes + 1;
         const nextPaidSwipes =
-          isRight && prev.totalSwipes >= 30 && prev.paidSwipesRemaining > 0
+          prev.totalSwipes >= 30 && prev.paidSwipesRemaining > 0
             ? prev.paidSwipesRemaining - 1
             : prev.paidSwipesRemaining;
 

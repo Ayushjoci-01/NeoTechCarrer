@@ -336,8 +336,7 @@ export function ExploreJobsPage() {
   };
 
   const attemptSwipe = (job: Job, dir: "left" | "right") => {
-    // Left swipes (Pass) are always free; right swipes are counted
-    if (dir === "left" || isRecruiter || totalSwipes < 10) {
+    if (isRecruiter || totalSwipes < 10) {
       executeSwipe(job, dir);
       return;
     }
@@ -499,7 +498,7 @@ export function ExploreJobsPage() {
                 ? "30+ Used · ₹100 for 50 Swipes"
                 : totalSwipes >= 10
                   ? `Reasoning Unlock (${totalSwipes}/30)`
-                  : `${10 - totalSwipes} Free Right Swipes Left`}
+                  : `${10 - totalSwipes} Free Swipes Left`}
           </span>
         </div>
 
