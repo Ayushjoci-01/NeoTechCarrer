@@ -22,18 +22,26 @@ import {
   X,
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
+import { SwipeGateModal } from "../components/SwipeGateModal";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
+import { REASONING_QUESTIONS, type ReasoningQuestion } from "../data/reasoningQuestions";
 import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
 const JOB_SECTIONS = ["All", "Full-time", "Part-time", "Internship", "Job Portal", "Government Job"] as const;
 
-function matchesQualification(jobQual: string | undefined, targetQual: string): boolean {
+function matchesQualification(job: Job, targetQual: string): boolean {
   if (!targetQual || targetQual === "All" || targetQual === "Any Graduate") return true;
-  const jq = (jobQual || "Any Graduate").trim().toLowerCase();
   const tq = targetQual.trim().toLowerCase();
-  return jq === "any graduate" || jq === tq;
+  const list =
+    job.qualifications && job.qualifications.length > 0
+      ? job.qualifications
+      : (job.qualification || "Any Graduate").split(",").map((s) => s.trim());
+  return list.some((q) => {
+    const jq = q.toLowerCase();
+    return jq === "any graduate" || jq === tq;
+  });
 }
 
 function matchesGovernmentState(job: Job, selectedState: string): boolean {
@@ -272,16 +280,20 @@ export function ExploreJobsPage() {
   const navigate = useNavigate();
   const {
     user,
+    isRecruiter,
     seekerPreferencesMap,
     jobs,
     appliedJobIds,
     passedJobIds,
     savedJobIds,
     jobHistory,
+    totalSwipes,
+    proUnlocked,
     swipeJob,
     undoJobSwipe,
     resetJobDeck,
     toggleSaveJob,
+    unlockSwipePro,
   } = useApp();
 
   const seekerQual =
@@ -298,6 +310,8 @@ export function ExploreJobsPage() {
   const [sectionFilter, setSectionFilter] = useState<(typeof JOB_SECTIONS)[number]>("All");
   const [qualFilter, setQualFilter] = useState<string>(seekerQual);
   const [stateFilter, setStateFilter] = useState<string>(seekerState);
+  const [pendingSwipe, setPendingSwipe] = useState<{ job: Job; dir: "left" | "right" } | null>(null);
+  const [gateQuestion, setGateQuestion] = useState<ReasoningQuestion>(REASONING_QUESTIONS[0]);
 
   useEffect(() => {
     if (seekerQual && seekerQual !== "All") {
@@ -311,12 +325,24 @@ export function ExploreJobsPage() {
     }
   }, [seekerState]);
 
-  const handleApplyAndRedirect = (job: Job) => {
-    swipeJob(job.id, "right");
-    const safeUrl = normalizeExternalUrl(job.applyUrl);
-    if (safeUrl) {
-      window.open(safeUrl, "_blank", "noopener,noreferrer");
+  const executeSwipe = (job: Job, dir: "left" | "right") => {
+    swipeJob(job.id, dir);
+    if (dir === "right") {
+      const safeUrl = normalizeExternalUrl(job.applyUrl);
+      if (safeUrl) {
+        window.open(safeUrl, "_blank", "noopener,noreferrer");
+      }
     }
+  };
+
+  const attemptSwipe = (job: Job, dir: "left" | "right") => {
+    if (isRecruiter || proUnlocked || totalSwipes < 10) {
+      executeSwipe(job, dir);
+      return;
+    }
+    const nextIdx = totalSwipes % REASONING_QUESTIONS.length;
+    setGateQuestion(REASONING_QUESTIONS[nextIdx]);
+    setPendingSwipe({ job, dir });
   };
 
   const deck = useMemo(() => {
@@ -325,7 +351,7 @@ export function ExploreJobsPage() {
       .filter((j) => j.status !== "closed")
       .filter((j) => !appliedJobIds.includes(j.id) && !passedJobIds.includes(j.id))
       .filter((j) => (workMode === "All" ? true : j.workMode === workMode))
-      .filter((j) => matchesQualification(j.qualification, qualFilter))
+      .filter((j) => matchesQualification(j, qualFilter))
       .filter((j) => matchesGovernmentState(j, stateFilter))
       .filter((j) => {
         if (sectionFilter === "All") return true;
@@ -349,8 +375,8 @@ export function ExploreJobsPage() {
       if (!topJob || ["INPUT", "TEXTAREA", "SELECT"].includes((e.target as HTMLElement)?.tagName)) {
         return;
       }
-      if (e.key === "ArrowRight") handleApplyAndRedirect(topJob);
-      if (e.key === "ArrowLeft") swipeJob(topJob.id, "left");
+      if (e.key === "ArrowRight") attemptSwipe(topJob, "right");
+      if (e.key === "ArrowLeft") attemptSwipe(topJob, "left");
       if (e.key === "ArrowUp") navigate(`/jobs/${topJob.id}`);
     };
     window.addEventListener("keydown", onKey);
@@ -441,7 +467,7 @@ export function ExploreJobsPage() {
 
       {/* Main Centered Swipe Area */}
       <div className="flex flex-col items-center">
-        <div className="flex items-center gap-3 mb-4 text-xs">
+        <div className="flex flex-wrap items-center justify-center gap-2.5 mb-4 text-xs">
           <span className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-3 py-1 font-semibold text-cyan-200">
             {appliedJobIds.length} Applied
           </span>
@@ -450,6 +476,25 @@ export function ExploreJobsPage() {
           </span>
           <span className="rounded-full border border-white/12 bg-white/5 px-3 py-1 text-slate-300">
             {deck.length} Remaining
+          </span>
+          <span
+            className={`rounded-full border px-3 py-1 font-semibold ${
+              proUnlocked
+                ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
+                : totalSwipes >= 20
+                  ? "border-rose-400/45 bg-rose-500/15 text-rose-200"
+                  : totalSwipes >= 10
+                    ? "border-amber-400/45 bg-amber-500/15 text-amber-200"
+                    : "border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-purple-200"
+            }`}
+          >
+            {proUnlocked
+              ? "Unlimited Swipes ✓"
+              : totalSwipes >= 20
+                ? "20/20 Used · ₹100 to Unlock"
+                : totalSwipes >= 10
+                  ? `Reasoning Mode (${totalSwipes}/20)`
+                  : `${10 - totalSwipes} Free Swipes Left`}
           </span>
         </div>
 
@@ -544,10 +589,7 @@ export function ExploreJobsPage() {
                       isTop={isTop}
                       depth={depth}
                       isSaved={savedJobIds.includes(job.id)}
-                      onSwipe={(dir) => {
-                        if (dir === "right") handleApplyAndRedirect(job);
-                        else swipeJob(job.id, "left");
-                      }}
+                      onSwipe={(dir) => attemptSwipe(job, dir)}
                       onOpenDetails={() => navigate(`/jobs/${job.id}`)}
                       onToggleSave={() => toggleSaveJob(job.id)}
                     />
@@ -572,7 +614,7 @@ export function ExploreJobsPage() {
           <button
             type="button"
             disabled={!topJob}
-            onClick={() => topJob && swipeJob(topJob.id, "left")}
+            onClick={() => topJob && attemptSwipe(topJob, "left")}
             aria-label="Skip job"
             className="inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-rose-400/50 bg-rose-500/12 text-rose-300 hover:scale-108 hover:bg-rose-500/20 disabled:opacity-35 transition"
           >
@@ -597,7 +639,7 @@ export function ExploreJobsPage() {
           <button
             type="button"
             disabled={!topJob}
-            onClick={() => topJob && handleApplyAndRedirect(topJob)}
+            onClick={() => topJob && attemptSwipe(topJob, "right")}
             aria-label="Love and apply to job"
             title="Love & Apply (redirects to job)"
             className="inline-flex h-16 w-16 items-center justify-center rounded-full border-2 border-[#EC4899]/75 bg-[#EC4899]/18 text-[#EC4899] neon-glow-pink hover:scale-108 hover:bg-[#EC4899]/28 disabled:opacity-35 transition"
@@ -612,6 +654,27 @@ export function ExploreJobsPage() {
           <strong className="text-slate-200">↑ Job Details</strong>
         </p>
       </div>
+
+      {pendingSwipe && (
+        <SwipeGateModal
+          mode={totalSwipes >= 20 ? "payment" : "reasoning"}
+          swipeNumber={totalSwipes + 1}
+          question={gateQuestion}
+          onClose={() => setPendingSwipe(null)}
+          onChangeQuestion={setGateQuestion}
+          onReasoningSolved={() => {
+            const target = pendingSwipe;
+            setPendingSwipe(null);
+            executeSwipe(target.job, target.dir);
+          }}
+          onPaymentSubmitted={(receipt) => {
+            unlockSwipePro(receipt);
+            const target = pendingSwipe;
+            setPendingSwipe(null);
+            executeSwipe(target.job, target.dir);
+          }}
+        />
+      )}
     </div>
   );
 }

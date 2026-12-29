@@ -57,7 +57,7 @@ export function RecruiterDashboardPage() {
   const [isTrending, setIsTrending] = useState(false);
   const [employmentType, setEmploymentType] = useState<EmploymentType>("Full-time");
   const [jobType, setJobType] = useState("Permanent");
-  const [qualification, setQualification] = useState("B.Tech / B.E.");
+  const [selectedQualifications, setSelectedQualifications] = useState<string[]>(["B.Tech / B.E."]);
   const [requisitionId, setRequisitionId] = useState("");
   const [salaryRange, setSalaryRange] = useState("₹12L – ₹20L / yr");
   const [experience, setExperience] = useState("0–3 yrs");
@@ -96,7 +96,7 @@ export function RecruiterDashboardPage() {
     setIsTrending(false);
     setEmploymentType("Full-time");
     setJobType("Permanent");
-    setQualification("B.Tech / B.E.");
+    setSelectedQualifications(["B.Tech / B.E."]);
     setRequisitionId("");
     setSalaryRange("₹12L – ₹20L / yr");
     setExperience("0–3 yrs");
@@ -127,7 +127,14 @@ export function RecruiterDashboardPage() {
     setIsTrending(Boolean(job.isTrending));
     setEmploymentType(job.employmentType);
     setJobType(job.jobType || job.employmentType);
-    setQualification(job.qualification || "Any Graduate");
+    const parsedQuals =
+      job.qualifications && job.qualifications.length > 0
+        ? job.qualifications
+        : (job.qualification || "Any Graduate")
+            .split(",")
+            .map((q) => q.trim())
+            .filter(Boolean);
+    setSelectedQualifications(parsedQuals.length > 0 ? parsedQuals : ["Any Graduate"]);
     setRequisitionId(job.requisitionId || "");
     setSalaryRange(job.salaryRange);
     setExperience(job.experience);
@@ -171,6 +178,9 @@ export function RecruiterDashboardPage() {
       new Set([requiredSkill.trim(), masterSkill.trim(), ...skills].filter(Boolean))
     );
 
+    const quals = selectedQualifications.length > 0 ? selectedQualifications : ["Any Graduate"];
+    const qualificationLabel = quals.join(", ");
+
     const payload = {
       title: title.trim(),
       company: company.trim(),
@@ -184,7 +194,8 @@ export function RecruiterDashboardPage() {
       isTrending,
       employmentType,
       jobType: jobType.trim() || employmentType,
-      qualification,
+      qualification: qualificationLabel,
+      qualifications: quals,
       requisitionId: requisitionId.trim() || undefined,
       requiredSkill: requiredSkill.trim() || undefined,
       masterSkill: masterSkill.trim() || undefined,
@@ -201,7 +212,7 @@ export function RecruiterDashboardPage() {
         "Maintain high standards of quality",
       ],
       requirements: [
-        `Qualification: ${qualification}`,
+        `Qualification: ${qualificationLabel}`,
         "Strong command over the listed skills",
       ],
       benefits: ["Growth & Learning", "Flexible Work Environment"],
@@ -763,19 +774,38 @@ export function RecruiterDashboardPage() {
                     </select>
                   </div>
 
-                  <div>
-                    <label className="text-xs font-medium text-slate-300 block mb-1.5">Qualification *</label>
-                    <select
-                      value={qualification}
-                      onChange={(e) => setQualification(e.target.value)}
-                      className="w-full rounded-xl border border-white/12 bg-[#0F1426] px-3 py-2.5 text-sm"
-                    >
-                      {QUALIFICATION_OPTIONS.map((q) => (
-                        <option key={q.id} value={q.id}>
-                          {q.id}
-                        </option>
-                      ))}
-                    </select>
+                  <div className="sm:col-span-2 lg:col-span-3">
+                    <label className="text-xs font-medium text-slate-300 block mb-1.5">
+                      Qualifications / Streams * <span className="text-slate-400 font-normal">(Select one or multiple)</span>
+                    </label>
+                    <div className="flex flex-wrap gap-2">
+                      {QUALIFICATION_OPTIONS.map((q) => {
+                        const active = selectedQualifications.includes(q.id);
+                        return (
+                          <button
+                            key={q.id}
+                            type="button"
+                            onClick={() =>
+                              setSelectedQualifications((prev) =>
+                                prev.includes(q.id)
+                                  ? prev.length > 1
+                                    ? prev.filter((item) => item !== q.id)
+                                    : prev
+                                  : [...prev, q.id]
+                              )
+                            }
+                            className={`rounded-full px-3 py-1.5 text-xs font-semibold border transition ${
+                              active
+                                ? "border-[#EC4899]/70 bg-[#EC4899]/20 text-pink-100"
+                                : "border-white/12 bg-white/5 text-slate-300 hover:bg-white/10"
+                            }`}
+                          >
+                            {active ? "✓ " : "+ "}
+                            {q.id}
+                          </button>
+                        );
+                      })}
+                    </div>
                   </div>
                   <div>
                     <label className="text-xs font-medium text-slate-300 block mb-1.5">Experience</label>

@@ -102,6 +102,17 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
 
     const accents: AccentTone[] = ["purple", "cyan", "pink", "blue"];
 
+    const rawQual = get(["qualifications", "qualification", "degree", "eligibility"]) || "Any Graduate";
+    const qualifications = Array.from(
+      new Set(
+        rawQual
+          .split(/[;|,]/)
+          .map((q) => q.trim())
+          .filter(Boolean)
+      )
+    );
+    const qualification = qualifications[0] || "Any Graduate";
+
     out.push({
       title,
       company,
@@ -115,7 +126,8 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
       isTrending,
       employmentType,
       jobType: get(["jobtype"]) || employmentType,
-      qualification: get(["qualification", "degree", "eligibility"]) || "Any Graduate",
+      qualification,
+      qualifications: qualifications.length > 0 ? qualifications : [qualification],
       requisitionId: get(["jobrequisitionid", "requisitionid", "reqid"]) || undefined,
       requiredSkill: requiredSkill || undefined,
       masterSkill: masterSkill || undefined,

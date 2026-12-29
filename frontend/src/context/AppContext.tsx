@@ -26,6 +26,7 @@ import type {
   Job,
   MatchEvent,
   Notice,
+  PaymentReceipt,
   SeekerPreferences,
   SwipeHistoryItem,
   UserSession,
@@ -50,6 +51,8 @@ interface PersistedState {
   jobHistory: SwipeHistoryItem[];
   candidateHistory: SwipeHistoryItem[];
   seekerPreferencesMap: Record<string, SeekerPreferences>;
+  totalSwipes: number;
+  proUnlocked: boolean;
 }
 
 function loadState(): PersistedState {
@@ -73,6 +76,8 @@ function loadState(): PersistedState {
         jobHistory: parsed.jobHistory ?? [],
         candidateHistory: parsed.candidateHistory ?? [],
         seekerPreferencesMap: parsed.seekerPreferencesMap ?? {},
+        totalSwipes: typeof parsed.totalSwipes === "number" ? parsed.totalSwipes : 0,
+        proUnlocked: Boolean(parsed.proUnlocked),
       };
     }
   } catch {
@@ -91,6 +96,8 @@ function loadState(): PersistedState {
     jobHistory: [],
     candidateHistory: [],
     seekerPreferencesMap: {},
+    totalSwipes: 0,
+    proUnlocked: false,
   };
 }
 
@@ -129,6 +136,7 @@ interface AppContextValue extends PersistedState {
   saveSeekerPreferences: (preferences: SeekerPreferences) => Promise<void>;
   withdrawApplication: (jobId: string) => void;
   deleteAccount: () => Promise<void>;
+  unlockSwipePro: (receipt: PaymentReceipt) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -278,6 +286,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             appliedJobIds: Array.isArray(data.appliedJobIds) ? data.appliedJobIds : prev.appliedJobIds,
             passedJobIds: Array.isArray(data.passedJobIds) ? data.passedJobIds : prev.passedJobIds,
             savedJobIds: Array.isArray(data.savedJobIds) ? data.savedJobIds : prev.savedJobIds,
+            totalSwipes: typeof data.totalSwipes === "number" ? Math.max(prev.totalSwipes, data.totalSwipes) : prev.totalSwipes,
+            proUnlocked: Boolean(data.proUnlocked || prev.proUnlocked),
           };
         });
       },
@@ -384,14 +394,17 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? Array.from(new Set([jobId, ...prev.passedJobIds]))
             : prev.passedJobIds.filter((id) => id !== jobId);
 
+        const nextTotalSwipes = prev.totalSwipes + 1;
+
         if (prev.user?.id && auth.currentUser?.uid === prev.user.id) {
-          syncUserDoc(prev.user.id, { appliedJobIds, passedJobIds });
+          syncUserDoc(prev.user.id, { appliedJobIds, passedJobIds, totalSwipes: nextTotalSwipes });
         }
 
         return {
           ...prev,
           appliedJobIds,
           passedJobIds,
+          totalSwipes: nextTotalSwipes,
           jobHistory: [{ id: jobId, direction, targetType: "job" as const }, ...prev.jobHistory].slice(0, 25),
         };
       });
@@ -976,6 +989,26 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     notify("Your account has been permanently deleted.");
   }, [state.user?.id, notify]);
 
+  const unlockSwipePro = useCallback(
+    (receipt: PaymentReceipt) => {
+      setState((prev) => {
+        if (prev.user?.id && auth.currentUser?.uid === prev.user.id) {
+          syncUserDoc(prev.user.id, {
+            proUnlocked: true,
+            paymentReceipt: receipt,
+          });
+        }
+        return {
+          ...prev,
+          proUnlocked: true,
+          user: prev.user ? { ...prev.user, proUnlocked: true } : prev.user,
+        };
+      });
+      notify("Payment receipt submitted! Unlimited swipes unlocked.", "success");
+    },
+    [notify, syncUserDoc]
+  );
+
   const isRecruiter = Boolean(state.user && isRecruiterEmail(state.user.email));
 
   return (
@@ -1011,6 +1044,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         saveSeekerPreferences,
         withdrawApplication,
         deleteAccount,
+        unlockSwipePro,
       }}
     >
       {children}

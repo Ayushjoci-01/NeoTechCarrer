@@ -23,6 +23,7 @@ export interface Job {
   governmentState?: string;
   isTrending?: boolean;
   qualification?: string;
+  qualifications?: string[];
   requisitionId?: string;
   requiredSkill?: string;
   masterSkill?: string;
@@ -98,6 +99,16 @@ export interface UserSession {
   headline?: string;
   onboardingCompleted?: boolean;
   preferences?: SeekerPreferences;
+  proUnlocked?: boolean;
+}
+
+export interface PaymentReceipt {
+  utrNumber: string;
+  payerName: string;
+  upiId: string;
+  amount: number;
+  receiptName: string;
+  submittedAt: string;
 }
 
 export interface SwipeHistoryItem {
