@@ -28,6 +28,7 @@ import type {
   Notice,
   SeekerPreferences,
   SwipeHistoryItem,
+  UserFeedback,
   UserSession,
 } from "../types";
 
@@ -67,6 +68,8 @@ interface PersistedState {
   jobHistory: SwipeHistoryItem[];
   candidateHistory: SwipeHistoryItem[];
   seekerPreferencesMap: Record<string, SeekerPreferences>;
+  feedbacks: UserFeedback[];
+  feedbackPromptDismissed: boolean;
 }
 
 function loadState(): PersistedState {
@@ -90,6 +93,8 @@ function loadState(): PersistedState {
         jobHistory: parsed.jobHistory ?? [],
         candidateHistory: parsed.candidateHistory ?? [],
         seekerPreferencesMap: parsed.seekerPreferencesMap ?? {},
+        feedbacks: parsed.feedbacks ?? [],
+        feedbackPromptDismissed: Boolean(parsed.feedbackPromptDismissed),
       };
     }
   } catch {
@@ -108,6 +113,8 @@ function loadState(): PersistedState {
     jobHistory: [],
     candidateHistory: [],
     seekerPreferencesMap: {},
+    feedbacks: [],
+    feedbackPromptDismissed: false,
   };
 }
 
@@ -146,6 +153,9 @@ interface AppContextValue extends PersistedState {
   saveSeekerPreferences: (preferences: SeekerPreferences) => Promise<void>;
   withdrawApplication: (jobId: string) => void;
   deleteAccount: () => Promise<void>;
+  submitFeedback: (rating: number, comment: string, swipeCount: number) => void;
+  dismissFeedbackPrompt: () => void;
+  deleteFeedback: (feedbackId: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -261,6 +271,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       () => {
         // Fallback smoothly to local notices if Firestore isn't initialized
+      }
+    );
+    return () => unsub();
+  }, []);
+
+  // Real-time Firestore listener for User Feedback (visible to Admin)
+  useEffect(() => {
+    const unsub = onSnapshot(
+      collection(db, "feedback"),
+      (snap) => {
+        if (snap.empty && snap.metadata.fromCache) return;
+        const remoteFeedbacks = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<UserFeedback, "id">) }))
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        setState((prev) => ({ ...prev, feedbacks: remoteFeedbacks }));
+      },
+      () => {
+        // Ignore if non-admin or Firestore rules restrict reading feedback
       }
     );
     return () => unsub();
@@ -998,6 +1026,51 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const submitFeedback = useCallback(
+    (rating: number, comment: string, swipeCount: number) => {
+      const id = `fb-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const item: UserFeedback = {
+        id,
+        userId: state.user?.id || auth.currentUser?.uid,
+        userName: state.user?.name || "Job Seeker",
+        userEmail: state.user?.email || "",
+        rating,
+        comment,
+        swipeCount,
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        feedbacks: [item, ...prev.feedbacks],
+        feedbackPromptDismissed: true,
+      }));
+      if (auth.currentUser) {
+        const { id: _ignore, ...data } = item;
+        setDoc(doc(db, "feedback", id), data).catch(() => {});
+      }
+      notify("Thank you for your feedback!", "success");
+    },
+    [state.user, notify]
+  );
+
+  const dismissFeedbackPrompt = useCallback(() => {
+    setState((prev) => ({ ...prev, feedbackPromptDismissed: true }));
+  }, []);
+
+  const deleteFeedback = useCallback(
+    (feedbackId: string) => {
+      setState((prev) => ({
+        ...prev,
+        feedbacks: prev.feedbacks.filter((f) => f.id !== feedbackId),
+      }));
+      if (auth.currentUser) {
+        deleteDoc(doc(db, "feedback", feedbackId)).catch(() => {});
+      }
+      notify("Feedback removed");
+    },
+    [notify]
+  );
+
   const deleteAccount = useCallback(async () => {
     const fbUser = auth.currentUser;
     const uid = state.user?.id || fbUser?.uid;
@@ -1058,6 +1131,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         saveSeekerPreferences,
         withdrawApplication,
         deleteAccount,
+        submitFeedback,
+        dismissFeedbackPrompt,
+        deleteFeedback,
       }}
     >
       {children}

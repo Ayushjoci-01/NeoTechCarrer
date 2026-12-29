@@ -23,6 +23,7 @@ import {
   X,
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
+import { FeedbackModal } from "../components/FeedbackModal";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
 import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink } from "../lib/url";
@@ -291,16 +292,20 @@ export function ExploreJobsPage() {
   const navigate = useNavigate();
   const {
     user,
+    isRecruiter,
     seekerPreferencesMap,
     jobs,
     appliedJobIds,
     passedJobIds,
     savedJobIds,
     jobHistory,
+    feedbackPromptDismissed,
     swipeJob,
     undoJobSwipe,
     resetJobDeck,
     toggleSaveJob,
+    submitFeedback,
+    dismissFeedbackPrompt,
     notify,
   } = useApp();
 
@@ -318,6 +323,8 @@ export function ExploreJobsPage() {
   const [sectionFilter, setSectionFilter] = useState<(typeof JOB_SECTIONS)[number]>("All");
   const [qualFilter, setQualFilter] = useState<string>(seekerQual);
   const [stateFilter, setStateFilter] = useState<string>(seekerState);
+  const [sessionSwipes, setSessionSwipes] = useState(0);
+  const [showFeedbackModal, setShowFeedbackModal] = useState(false);
 
   useEffect(() => {
     if (seekerQual && seekerQual !== "All") {
@@ -333,6 +340,11 @@ export function ExploreJobsPage() {
 
   const attemptSwipe = (job: Job, dir: "left" | "right") => {
     swipeJob(job.id, dir);
+    const nextSwipes = sessionSwipes + 1;
+    setSessionSwipes(nextSwipes);
+    if (!isRecruiter && !feedbackPromptDismissed && nextSwipes === 5) {
+      window.setTimeout(() => setShowFeedbackModal(true), 350);
+    }
     if (dir === "right") {
       const safeUrl = normalizeExternalUrl(job.applyUrl);
       if (safeUrl) {
@@ -632,6 +644,19 @@ export function ExploreJobsPage() {
           <strong className="text-slate-200">↑ Job Details</strong>
         </p>
       </div>
+
+      {showFeedbackModal && (
+        <FeedbackModal
+          onSubmit={(rating, comment) => {
+            submitFeedback(rating, comment, sessionSwipes);
+            setShowFeedbackModal(false);
+          }}
+          onIgnore={() => {
+            dismissFeedbackPrompt();
+            setShowFeedbackModal(false);
+          }}
+        />
+      )}
     </div>
   );
 }

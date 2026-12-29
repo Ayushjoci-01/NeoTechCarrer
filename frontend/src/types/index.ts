@@ -138,6 +138,17 @@ export interface Notice {
   createdAt: string;
 }
 
+export interface UserFeedback {
+  id: string;
+  userId?: string;
+  userName: string;
+  userEmail: string;
+  rating: number;
+  comment: string;
+  swipeCount: number;
+  createdAt: string;
+}
+
 export interface AppNotification {
   id: string;
   message: string;

@@ -11,6 +11,7 @@ import { AuthPage } from "./pages/AuthPage";
 import { OnboardingPage } from "./pages/OnboardingPage";
 import { ProfilePage } from "./pages/ProfilePage";
 import { AdminNoticesPage } from "./pages/AdminNoticesPage";
+import { AdminFeedbackPage } from "./pages/AdminFeedbackPage";
 import { RecruiterDashboardPage } from "./pages/RecruiterDashboardPage";
 import { JobSeekerDashboardPage } from "./pages/JobSeekerDashboardPage";
 import { SavedJobsPage } from "./pages/SavedJobsPage";
@@ -127,6 +128,14 @@ function AnimatedRoutes() {
             element={
               <RecruiterRoute>
                 <AdminNoticesPage />
+              </RecruiterRoute>
+            }
+          />
+          <Route
+            path="/admin/feedback"
+            element={
+              <RecruiterRoute>
+                <AdminFeedbackPage />
               </RecruiterRoute>
             }
           />
