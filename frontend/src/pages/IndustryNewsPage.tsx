@@ -366,7 +366,6 @@ export function IndustryNewsPage() {
   const [loading, setLoading] = useState(true);
   const [loadingMore, setLoadingMore] = useState(false);
   const [activeCat, setActiveCat] = useState<"All" | NewsCategory>("All");
-  const [statusNote, setStatusNote] = useState("");
   const [swipedIds, setSwipedIds] = useState<string[]>([]);
   const [savedIds, setSavedIds] = useState<string[]>([]);
   const [history, setHistory] = useState<Array<{ id: string; dir: "left" | "right" }>>([]);
@@ -376,7 +375,6 @@ export function IndustryNewsPage() {
   const fetchDailyNews = useCallback(
     async (forceRefresh = false) => {
       setLoading(true);
-      setStatusNote("");
 
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
@@ -397,15 +395,11 @@ export function IndustryNewsPage() {
       }
 
       const apiKey = (import.meta.env.VITE_GOOGLE_NEWS_API_KEY || "").trim();
-      if (!apiKey) {
-        setItems(FALLBACK_NEWS);
-        setSource("curated");
-        setStatusNote("Showing curated daily highlights (add VITE_GOOGLE_NEWS_API_KEY to enable live Google AI news).");
-        setLoading(false);
-        return;
-      }
 
       try {
+        if (!apiKey) {
+          throw new Error("Use live RSS feed");
+        }
         const prompt = `Search today's latest breaking news (${todayKey}) strictly covering Technology, AI, Business, Industry, and Stock Market updates (no jobs or recruitment). Return ONLY a valid JSON array of 10 items where each object has: "category" ("Tech" | "AI" | "Business" | "Industry" | "Stock Market"), "title" (concise headline), "description" (1-2 sentence summary), and "url" (direct news article URL). No markdown or extra text.`;
 
         const res = await fetch(
@@ -484,7 +478,6 @@ export function IndustryNewsPage() {
           localStorage.setItem(STORAGE_KEY, JSON.stringify(cache));
           setItems(FALLBACK_NEWS);
           setSource("curated");
-          setStatusNote("Showing today's curated tech, AI, business & market highlights.");
         }
       } finally {
         setLoading(false);
@@ -781,13 +774,6 @@ export function IndustryNewsPage() {
           </button>
         ))}
       </div>
-
-      {statusNote && (
-        <div className="mb-5 flex items-center gap-2 rounded-2xl border border-[#8B5CF6]/30 bg-[#8B5CF6]/10 px-4 py-2.5 text-xs text-purple-200">
-          <Sparkles className="h-4 w-4 text-[#22D3EE] shrink-0" />
-          <span>{statusNote}</span>
-        </div>
-      )}
 
       {copiedBanner && (
         <div className="mb-5 rounded-2xl border border-emerald-400/40 bg-emerald-500/15 px-4 py-2.5 text-xs font-semibold text-emerald-200 text-center">
