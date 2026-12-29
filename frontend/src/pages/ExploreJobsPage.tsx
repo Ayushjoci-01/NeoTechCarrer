@@ -24,6 +24,7 @@ import {
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { FeedbackModal } from "../components/FeedbackModal";
+import { SupportModal } from "../components/SupportModal";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
 import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink } from "../lib/url";
@@ -325,6 +326,7 @@ export function ExploreJobsPage() {
   const [stateFilter, setStateFilter] = useState<string>(seekerState);
   const [sessionSwipes, setSessionSwipes] = useState(0);
   const [showFeedbackModal, setShowFeedbackModal] = useState(false);
+  const [showSupportModal, setShowSupportModal] = useState(false);
 
   useEffect(() => {
     if (seekerQual && seekerQual !== "All") {
@@ -344,6 +346,15 @@ export function ExploreJobsPage() {
     setSessionSwipes(nextSwipes);
     if (!isRecruiter && !feedbackPromptDismissed && nextSwipes === 5) {
       window.setTimeout(() => setShowFeedbackModal(true), 350);
+    }
+    if (!isRecruiter && nextSwipes === 10) {
+      try {
+        if (!localStorage.getItem("neotech_support_prompt_seen")) {
+          window.setTimeout(() => setShowSupportModal(true), 350);
+        }
+      } catch {
+        window.setTimeout(() => setShowSupportModal(true), 350);
+      }
     }
     if (dir === "right") {
       const safeUrl = normalizeExternalUrl(job.applyUrl);
@@ -654,6 +665,19 @@ export function ExploreJobsPage() {
           onIgnore={() => {
             dismissFeedbackPrompt();
             setShowFeedbackModal(false);
+          }}
+        />
+      )}
+
+      {showSupportModal && (
+        <SupportModal
+          onIgnore={() => {
+            try {
+              localStorage.setItem("neotech_support_prompt_seen", "1");
+            } catch {
+              // ignore storage errors
+            }
+            setShowSupportModal(false);
           }}
         />
       )}
