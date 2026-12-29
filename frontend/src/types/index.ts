@@ -149,6 +149,14 @@ export interface UserFeedback {
   createdAt: string;
 }
 
+export interface ContactMessage {
+  id: string;
+  name: string;
+  email: string;
+  message: string;
+  createdAt: string;
+}
+
 export interface AppNotification {
   id: string;
   message: string;

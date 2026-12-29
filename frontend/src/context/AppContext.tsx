@@ -29,6 +29,7 @@ import type {
   SeekerPreferences,
   SwipeHistoryItem,
   UserFeedback,
+  ContactMessage,
   UserSession,
 } from "../types";
 
@@ -69,6 +70,7 @@ interface PersistedState {
   candidateHistory: SwipeHistoryItem[];
   seekerPreferencesMap: Record<string, SeekerPreferences>;
   feedbacks: UserFeedback[];
+  contactMessages: ContactMessage[];
   feedbackPromptDismissed: boolean;
 }
 
@@ -94,6 +96,7 @@ function loadState(): PersistedState {
         candidateHistory: parsed.candidateHistory ?? [],
         seekerPreferencesMap: parsed.seekerPreferencesMap ?? {},
         feedbacks: parsed.feedbacks ?? [],
+        contactMessages: parsed.contactMessages ?? [],
         feedbackPromptDismissed: Boolean(parsed.feedbackPromptDismissed),
       };
     }
@@ -114,6 +117,7 @@ function loadState(): PersistedState {
     candidateHistory: [],
     seekerPreferencesMap: {},
     feedbacks: [],
+    contactMessages: [],
     feedbackPromptDismissed: false,
   };
 }
@@ -156,6 +160,8 @@ interface AppContextValue extends PersistedState {
   submitFeedback: (rating: number, comment: string, swipeCount: number) => void;
   dismissFeedbackPrompt: () => void;
   deleteFeedback: (feedbackId: string) => void;
+  submitContactMessage: (name: string, email: string, message: string) => void;
+  deleteContactMessage: (messageId: string) => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -289,6 +295,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       },
       () => {
         // Ignore if non-admin or Firestore rules restrict reading feedback
+      }
+    );
+    return () => unsub();
+  }, []);
+
+  // Real-time Firestore listener for Contact Us messages (visible to Admin)
+  useEffect(() => {
+    const unsub = onSnapshot(
+      collection(db, "contactMessages"),
+      (snap) => {
+        if (snap.empty && snap.metadata.fromCache) return;
+        const remoteMessages = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<ContactMessage, "id">) }))
+          .sort((a, b) => (b.createdAt || "").localeCompare(a.createdAt || ""));
+        setState((prev) => ({ ...prev, contactMessages: remoteMessages }));
+      },
+      () => {
+        // Ignore if non-admin or Firestore rules restrict reading contactMessages
       }
     );
     return () => unsub();
@@ -1071,6 +1095,41 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const submitContactMessage = useCallback(
+    (name: string, email: string, message: string) => {
+      const id = `msg-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const item: ContactMessage = {
+        id,
+        name: name.trim(),
+        email: email.trim().toLowerCase(),
+        message: message.trim(),
+        createdAt: new Date().toISOString(),
+      };
+      setState((prev) => ({
+        ...prev,
+        contactMessages: [item, ...prev.contactMessages],
+      }));
+      const { id: _ignore, ...data } = item;
+      setDoc(doc(db, "contactMessages", id), data).catch(() => {});
+      notify("Message sent! We'll get back to you shortly.", "success");
+    },
+    [notify]
+  );
+
+  const deleteContactMessage = useCallback(
+    (messageId: string) => {
+      setState((prev) => ({
+        ...prev,
+        contactMessages: prev.contactMessages.filter((m) => m.id !== messageId),
+      }));
+      if (auth.currentUser) {
+        deleteDoc(doc(db, "contactMessages", messageId)).catch(() => {});
+      }
+      notify("Message removed");
+    },
+    [notify]
+  );
+
   const deleteAccount = useCallback(async () => {
     const fbUser = auth.currentUser;
     const uid = state.user?.id || fbUser?.uid;
@@ -1134,6 +1193,8 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         submitFeedback,
         dismissFeedbackPrompt,
         deleteFeedback,
+        submitContactMessage,
+        deleteContactMessage,
       }}
     >
       {children}

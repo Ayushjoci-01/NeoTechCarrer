@@ -3,7 +3,7 @@ import { Mail, MapPin, Send } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
 export function ContactPage() {
-  const { notify } = useApp();
+  const { notify, submitContactMessage } = useApp();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [message, setMessage] = useState("");
@@ -24,8 +24,8 @@ export function ContactPage() {
       notify("Please complete all fields accurately.", "error");
       return;
     }
+    submitContactMessage(name, email, message);
     setSent(true);
-    notify("Message sent! We'll get back to you shortly.", "success");
     setName("");
     setEmail("");
     setMessage("");
@@ -46,10 +46,10 @@ export function ContactPage() {
 
           <div className="glass rounded-2xl p-4 space-y-3 text-sm text-slate-300">
             <div className="flex items-center gap-2.5">
-              <Mail className="h-4 w-4 text-[#22D3EE]" /> hello@neotechcareers.app
+              <Mail className="h-4 w-4 text-[#22D3EE]" /> joshiayushjoshi12@gmail.com
             </div>
             <div className="flex items-center gap-2.5">
-              <MapPin className="h-4 w-4 text-[#EC4899]" /> Bengaluru, India · Remote First
+              <MapPin className="h-4 w-4 text-[#EC4899]" /> Haldwani, Uttarakhand
             </div>
           </div>
         </div>
