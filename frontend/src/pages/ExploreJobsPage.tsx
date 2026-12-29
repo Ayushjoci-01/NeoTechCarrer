@@ -288,7 +288,7 @@ export function ExploreJobsPage() {
     savedJobIds,
     jobHistory,
     totalSwipes,
-    proUnlocked,
+    paidSwipesRemaining,
     swipeJob,
     undoJobSwipe,
     resetJobDeck,
@@ -336,7 +336,12 @@ export function ExploreJobsPage() {
   };
 
   const attemptSwipe = (job: Job, dir: "left" | "right") => {
-    if (isRecruiter || proUnlocked || totalSwipes < 10) {
+    // Left swipes (Pass) are always free; right swipes are counted
+    if (dir === "left" || isRecruiter || totalSwipes < 10) {
+      executeSwipe(job, dir);
+      return;
+    }
+    if (totalSwipes >= 30 && paidSwipesRemaining > 0) {
       executeSwipe(job, dir);
       return;
     }
@@ -479,22 +484,22 @@ export function ExploreJobsPage() {
           </span>
           <span
             className={`rounded-full border px-3 py-1 font-semibold ${
-              proUnlocked
+              paidSwipesRemaining > 0
                 ? "border-emerald-400/40 bg-emerald-500/15 text-emerald-200"
-                : totalSwipes >= 20
+                : totalSwipes >= 30
                   ? "border-rose-400/45 bg-rose-500/15 text-rose-200"
                   : totalSwipes >= 10
                     ? "border-amber-400/45 bg-amber-500/15 text-amber-200"
                     : "border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-purple-200"
             }`}
           >
-            {proUnlocked
-              ? "Unlimited Swipes ✓"
-              : totalSwipes >= 20
-                ? "20/20 Used · ₹100 to Unlock"
+            {paidSwipesRemaining > 0
+              ? `${paidSwipesRemaining} Paid Swipes Left`
+              : totalSwipes >= 30
+                ? "30+ Used · ₹100 for 50 Swipes"
                 : totalSwipes >= 10
-                  ? `Reasoning Mode (${totalSwipes}/20)`
-                  : `${10 - totalSwipes} Free Swipes Left`}
+                  ? `Reasoning Unlock (${totalSwipes}/30)`
+                  : `${10 - totalSwipes} Free Right Swipes Left`}
           </span>
         </div>
 
@@ -657,7 +662,7 @@ export function ExploreJobsPage() {
 
       {pendingSwipe && (
         <SwipeGateModal
-          mode={totalSwipes >= 20 ? "payment" : "reasoning"}
+          mode={totalSwipes >= 30 ? "payment" : "reasoning"}
           swipeNumber={totalSwipes + 1}
           question={gateQuestion}
           onClose={() => setPendingSwipe(null)}

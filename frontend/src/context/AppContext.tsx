@@ -52,7 +52,7 @@ interface PersistedState {
   candidateHistory: SwipeHistoryItem[];
   seekerPreferencesMap: Record<string, SeekerPreferences>;
   totalSwipes: number;
-  proUnlocked: boolean;
+  paidSwipesRemaining: number;
 }
 
 function loadState(): PersistedState {
@@ -77,7 +77,8 @@ function loadState(): PersistedState {
         candidateHistory: parsed.candidateHistory ?? [],
         seekerPreferencesMap: parsed.seekerPreferencesMap ?? {},
         totalSwipes: typeof parsed.totalSwipes === "number" ? parsed.totalSwipes : 0,
-        proUnlocked: Boolean(parsed.proUnlocked),
+        paidSwipesRemaining:
+          typeof parsed.paidSwipesRemaining === "number" ? parsed.paidSwipesRemaining : 0,
       };
     }
   } catch {
@@ -97,7 +98,7 @@ function loadState(): PersistedState {
     candidateHistory: [],
     seekerPreferencesMap: {},
     totalSwipes: 0,
-    proUnlocked: false,
+    paidSwipesRemaining: 0,
   };
 }
 
@@ -287,7 +288,10 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             passedJobIds: Array.isArray(data.passedJobIds) ? data.passedJobIds : prev.passedJobIds,
             savedJobIds: Array.isArray(data.savedJobIds) ? data.savedJobIds : prev.savedJobIds,
             totalSwipes: typeof data.totalSwipes === "number" ? Math.max(prev.totalSwipes, data.totalSwipes) : prev.totalSwipes,
-            proUnlocked: Boolean(data.proUnlocked || prev.proUnlocked),
+            paidSwipesRemaining:
+              typeof data.paidSwipesRemaining === "number"
+                ? data.paidSwipesRemaining
+                : prev.paidSwipesRemaining,
           };
         });
       },
@@ -394,10 +398,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             ? Array.from(new Set([jobId, ...prev.passedJobIds]))
             : prev.passedJobIds.filter((id) => id !== jobId);
 
-        const nextTotalSwipes = prev.totalSwipes + 1;
+        const isRight = direction === "right";
+        const nextTotalSwipes = isRight ? prev.totalSwipes + 1 : prev.totalSwipes;
+        const nextPaidSwipes =
+          isRight && prev.totalSwipes >= 30 && prev.paidSwipesRemaining > 0
+            ? prev.paidSwipesRemaining - 1
+            : prev.paidSwipesRemaining;
 
         if (prev.user?.id && auth.currentUser?.uid === prev.user.id) {
-          syncUserDoc(prev.user.id, { appliedJobIds, passedJobIds, totalSwipes: nextTotalSwipes });
+          syncUserDoc(prev.user.id, {
+            appliedJobIds,
+            passedJobIds,
+            totalSwipes: nextTotalSwipes,
+            paidSwipesRemaining: nextPaidSwipes,
+          });
         }
 
         return {
@@ -405,6 +419,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           appliedJobIds,
           passedJobIds,
           totalSwipes: nextTotalSwipes,
+          paidSwipesRemaining: nextPaidSwipes,
           jobHistory: [{ id: jobId, direction, targetType: "job" as const }, ...prev.jobHistory].slice(0, 25),
         };
       });
@@ -992,19 +1007,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
   const unlockSwipePro = useCallback(
     (receipt: PaymentReceipt) => {
       setState((prev) => {
+        const nextPaid = prev.paidSwipesRemaining + 50;
         if (prev.user?.id && auth.currentUser?.uid === prev.user.id) {
           syncUserDoc(prev.user.id, {
-            proUnlocked: true,
+            paidSwipesRemaining: nextPaid,
             paymentReceipt: receipt,
           });
         }
         return {
           ...prev,
-          proUnlocked: true,
+          paidSwipesRemaining: nextPaid,
           user: prev.user ? { ...prev.user, proUnlocked: true } : prev.user,
         };
       });
-      notify("Payment receipt submitted! Unlimited swipes unlocked.", "success");
+      notify("Payment receipt submitted! 50 new right swipes unlocked.", "success");
     },
     [notify, syncUserDoc]
   );
