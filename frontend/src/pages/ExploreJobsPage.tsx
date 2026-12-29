@@ -13,6 +13,7 @@ import {
   Briefcase,
   CheckCircle2,
   Clock,
+  Flame,
   Heart,
   MapPin,
   RotateCcw,
@@ -22,7 +23,7 @@ import {
 } from "lucide-react";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { QUALIFICATION_OPTIONS } from "../data/onboardingData";
+import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
 import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
@@ -33,6 +34,14 @@ function matchesQualification(jobQual: string | undefined, targetQual: string): 
   const jq = (jobQual || "Any Graduate").trim().toLowerCase();
   const tq = targetQual.trim().toLowerCase();
   return jq === "any graduate" || jq === tq;
+}
+
+function matchesGovernmentState(job: Job, selectedState: string): boolean {
+  if (!selectedState || selectedState === "All" || selectedState === "All India") return true;
+  if ((job.jobCategory || "Job Portal") !== "Government Job") return true;
+  const jobState = (job.governmentState || "All India").trim().toLowerCase();
+  const target = selectedState.trim().toLowerCase();
+  return jobState === "all india" || jobState === target || job.location.toLowerCase().includes(target);
 }
 
 const ACCENT_GLOW: Record<AccentTone, string> = {
@@ -153,13 +162,31 @@ function DraggableJobCard({
               </span>
               <span>·</span>
               <span className={job.jobCategory === "Government Job" ? "text-amber-300 font-semibold" : "text-cyan-300"}>
-                {job.jobCategory || "Job Portal"}
+                {job.jobCategory === "Government Job" && job.governmentState
+                  ? `Govt · ${job.governmentState}`
+                  : job.jobCategory || "Job Portal"}
               </span>
             </div>
           </div>
         </div>
 
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {job.isTrending && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/15 px-2.5 py-1 text-[11px] font-bold text-orange-200 shadow-[0_0_16px_rgba(249,115,22,0.35)]">
+              <motion.span
+                aria-hidden="true"
+                animate={{
+                  scale: [1, 1.25, 0.96, 1.2, 1],
+                  rotate: [-5, 5, -3, 4, -5],
+                }}
+                transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
+                className="inline-flex"
+              >
+                <Flame className="h-3.5 w-3.5 text-orange-400 fill-orange-500/60" />
+              </motion.span>
+              Trending
+            </span>
+          )}
           {job.qualification && (
             <span className="hidden sm:inline-flex rounded-full border border-[#EC4899]/35 bg-[#EC4899]/15 px-2.5 py-1 text-[11px] font-semibold text-pink-200">
               {job.qualification}
@@ -259,17 +286,28 @@ export function ExploreJobsPage() {
     user?.preferences?.qualification ||
     (user?.id ? seekerPreferencesMap[user.id]?.qualification : undefined) ||
     "All";
+  const seekerState =
+    user?.preferences?.state ||
+    (user?.id ? seekerPreferencesMap[user.id]?.state : undefined) ||
+    "All";
 
   const [query, setQuery] = useState("");
   const [workMode, setWorkMode] = useState("All");
   const [sectionFilter, setSectionFilter] = useState<(typeof JOB_SECTIONS)[number]>("All");
   const [qualFilter, setQualFilter] = useState<string>(seekerQual);
+  const [stateFilter, setStateFilter] = useState<string>(seekerState);
 
   useEffect(() => {
     if (seekerQual && seekerQual !== "All") {
       setQualFilter(seekerQual);
     }
   }, [seekerQual]);
+
+  useEffect(() => {
+    if (seekerState && seekerState !== "All") {
+      setStateFilter(seekerState);
+    }
+  }, [seekerState]);
 
   const handleApplyAndRedirect = (job: Job) => {
     swipeJob(job.id, "right");
@@ -286,6 +324,7 @@ export function ExploreJobsPage() {
       .filter((j) => !appliedJobIds.includes(j.id) && !passedJobIds.includes(j.id))
       .filter((j) => (workMode === "All" ? true : j.workMode === workMode))
       .filter((j) => matchesQualification(j.qualification, qualFilter))
+      .filter((j) => matchesGovernmentState(j, stateFilter))
       .filter((j) => {
         if (sectionFilter === "All") return true;
         if (sectionFilter === "Job Portal" || sectionFilter === "Government Job") {
@@ -295,11 +334,11 @@ export function ExploreJobsPage() {
       })
       .filter((j) => {
         if (!q) return true;
-        return `${j.title} ${j.company} ${j.location} ${j.qualification || ""} ${j.skills.join(" ")}`
+        return `${j.title} ${j.company} ${j.location} ${j.governmentState || ""} ${j.qualification || ""} ${j.skills.join(" ")}`
           .toLowerCase()
           .includes(q);
       });
-  }, [jobs, appliedJobIds, passedJobIds, workMode, qualFilter, sectionFilter, query]);
+  }, [jobs, appliedJobIds, passedJobIds, workMode, qualFilter, stateFilter, sectionFilter, query]);
 
   const topJob = deck[0] ?? null;
 
@@ -349,6 +388,20 @@ export function ExploreJobsPage() {
             {QUALIFICATION_OPTIONS.map((q) => (
               <option key={q.id} value={q.id}>
                 {q.id}
+              </option>
+            ))}
+          </select>
+
+          <select
+            value={stateFilter}
+            onChange={(e) => setStateFilter(e.target.value)}
+            aria-label="Filter by state for government jobs"
+            className="rounded-full border border-amber-400/35 bg-[#0F1426]/90 px-3.5 py-2 text-sm text-white focus:border-amber-400/60 focus:outline-none"
+          >
+            <option value="All">All States</option>
+            {INDIAN_STATES.map((st) => (
+              <option key={st} value={st}>
+                {st}
               </option>
             ))}
           </select>

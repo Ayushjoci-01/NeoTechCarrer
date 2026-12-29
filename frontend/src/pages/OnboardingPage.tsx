@@ -20,6 +20,7 @@ import { normalizeExternalUrl } from "../lib/url";
 import {
   ALL_JOB_TITLES,
   ALL_SKILLS,
+  INDIAN_STATES,
   JOB_TYPE_OPTIONS,
   ONBOARDING_COPY,
   PAY_PERIOD_OPTIONS,
@@ -39,6 +40,7 @@ export function OnboardingPage() {
 
   const [step, setStep] = useState(1);
   const [language, setLanguage] = useState<AppLanguage>(existingPrefs?.language || "en");
+  const [stateName, setStateName] = useState(existingPrefs?.state || "All India");
   const [city, setCity] = useState(existingPrefs?.city || "");
   const [postcode, setPostcode] = useState(existingPrefs?.postcode || "");
   const [minSalary, setMinSalary] = useState(existingPrefs?.minSalary || "");
@@ -146,14 +148,13 @@ export function OnboardingPage() {
       customSkill.trim() && !skills.includes(customSkill.trim())
         ? [...skills, customSkill.trim()]
         : skills;
-    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
 
     if (!cleanName || !cleanPhone) {
       setError(t.errSkillsProfile);
       return;
     }
-    if (!nameRegex.test(cleanName)) {
-      setError("Please enter a valid full name (letters only, at least 2 characters).");
+    if (cleanName.length < 2 || !/[A-Za-z\u0900-\u097F]/.test(cleanName)) {
+      setError("Please enter your full name (at least 2 characters).");
       return;
     }
     if (!/^\d{10}$/.test(cleanPhone)) {
@@ -165,6 +166,7 @@ export function OnboardingPage() {
     try {
       const payload: SeekerPreferences = {
         language,
+        state: stateName,
         city: city.trim(),
         postcode: postcode.trim(),
         minSalary: minSalary.trim(),
@@ -328,6 +330,22 @@ export function OnboardingPage() {
               <p className="mt-2 text-sm text-slate-300">{t.locationSub}</p>
 
               <div className="mt-6 grid grid-cols-1 sm:grid-cols-2 gap-4">
+                <div className="sm:col-span-2">
+                  <label className="block text-xs font-medium text-slate-300 mb-1.5">
+                    {language === "hi" ? "राज्य / क्षेत्र (सरकारी और स्थानीय नौकरियों के लिए)" : "State / Region (for State Govt & Local Jobs)"}
+                  </label>
+                  <select
+                    value={stateName}
+                    onChange={(e) => setStateName(e.target.value)}
+                    className="w-full rounded-xl border border-white/12 bg-[#0F1426] px-4 py-3 text-sm text-white focus:border-[#22D3EE]/60 focus:outline-none"
+                  >
+                    {INDIAN_STATES.map((st) => (
+                      <option key={st} value={st}>
+                        {st}
+                      </option>
+                    ))}
+                  </select>
+                </div>
                 <div>
                   <label className="block text-xs font-medium text-slate-300 mb-1.5">{t.cityLabel}</label>
                   <input

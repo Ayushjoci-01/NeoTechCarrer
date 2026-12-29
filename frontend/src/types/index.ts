@@ -20,6 +20,8 @@ export interface Job {
   employmentType: EmploymentType;
   jobType?: string;
   jobCategory?: JobCategory;
+  governmentState?: string;
+  isTrending?: boolean;
   qualification?: string;
   requisitionId?: string;
   requiredSkill?: string;
@@ -70,6 +72,7 @@ export type PayPeriod = "per_hour" | "per_month" | "per_year";
 
 export interface SeekerPreferences {
   language: AppLanguage;
+  state?: string;
   city: string;
   postcode: string;
   minSalary: string;

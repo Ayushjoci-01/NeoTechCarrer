@@ -88,11 +88,10 @@ export function AuthPage() {
     setInfoMsg("");
 
     const cleanName = name.trim();
-    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
     const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
 
-    if (mode === "signup" && !nameRegex.test(cleanName)) {
-      setError("Please enter a valid full name (letters only, at least 2 characters).");
+    if (mode === "signup" && (cleanName.length < 2 || !/[A-Za-z\u0900-\u097F]/.test(cleanName))) {
+      setError("Please enter your full name (at least 2 characters).");
       return;
     }
     if (!gmailRegex.test(email.trim())) {

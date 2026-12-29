@@ -11,10 +11,9 @@ export function ContactPage() {
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
-    const nameRegex = /^[A-Za-z\u0900-\u097F][A-Za-z\u0900-\u097F\s.'-]{1,}$/;
     const gmailRegex = /^[a-zA-Z0-9._%+-]+@gmail\.com$/i;
-    if (!nameRegex.test(name.trim())) {
-      notify("Please enter a valid name (letters only, at least 2 characters).", "error");
+    if (name.trim().length < 2 || !/[A-Za-z\u0900-\u097F]/.test(name.trim())) {
+      notify("Please enter your name (at least 2 characters).", "error");
       return;
     }
     if (!gmailRegex.test(email.trim())) {

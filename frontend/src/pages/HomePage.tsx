@@ -248,9 +248,11 @@ export function HomePage() {
         status: "active" as const,
       }));
     }
+    const trendingOnly = active.filter((j) => j.isTrending);
+    const pool = trendingOnly.length > 0 ? trendingOnly : active;
     const period = Math.floor(Date.now() / TWO_DAYS_MS);
-    const offset = period % active.length;
-    return [...active.slice(offset), ...active.slice(0, offset)];
+    const offset = period % pool.length;
+    return [...pool.slice(offset), ...pool.slice(0, offset)];
   }, [jobs]);
 
   useEffect(() => {

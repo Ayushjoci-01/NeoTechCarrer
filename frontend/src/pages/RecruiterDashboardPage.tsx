@@ -8,6 +8,7 @@ import {
   Download,
   ExternalLink,
   FileSpreadsheet,
+  Flame,
   GraduationCap,
   Pencil,
   Plus,
@@ -18,7 +19,7 @@ import {
 import { AdminNavTabs } from "../components/AdminNavTabs";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { useApp } from "../context/AppContext";
-import { ALL_SKILLS, QUALIFICATION_OPTIONS } from "../data/onboardingData";
+import { ALL_SKILLS, INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
 import { downloadSampleExcel, parseJobsFile, SAMPLE_JOBS_CSV, type ParsedCsvJob } from "../lib/csv";
 import { daysFromNowIso, getDaysLeftInfo, normalizeExternalUrl } from "../lib/url";
 import type { AccentTone, EmploymentType, Job, JobCategory, WorkMode } from "../types";
@@ -52,6 +53,8 @@ export function RecruiterDashboardPage() {
   const [officeLocation, setOfficeLocation] = useState("");
   const [workMode, setWorkMode] = useState<WorkMode>("Remote");
   const [jobCategory, setJobCategory] = useState<JobCategory>("Job Portal");
+  const [governmentState, setGovernmentState] = useState("All India");
+  const [isTrending, setIsTrending] = useState(false);
   const [employmentType, setEmploymentType] = useState<EmploymentType>("Full-time");
   const [jobType, setJobType] = useState("Permanent");
   const [qualification, setQualification] = useState("B.Tech / B.E.");
@@ -89,6 +92,8 @@ export function RecruiterDashboardPage() {
     setOfficeLocation("");
     setWorkMode("Remote");
     setJobCategory("Job Portal");
+    setGovernmentState("All India");
+    setIsTrending(false);
     setEmploymentType("Full-time");
     setJobType("Permanent");
     setQualification("B.Tech / B.E.");
@@ -118,6 +123,8 @@ export function RecruiterDashboardPage() {
     setOfficeLocation(job.officeLocation || "");
     setWorkMode(job.workMode);
     setJobCategory(job.jobCategory || "Job Portal");
+    setGovernmentState(job.governmentState || "All India");
+    setIsTrending(Boolean(job.isTrending));
     setEmploymentType(job.employmentType);
     setJobType(job.jobType || job.employmentType);
     setQualification(job.qualification || "Any Graduate");
@@ -173,6 +180,8 @@ export function RecruiterDashboardPage() {
       officeLocation: officeLocation.trim() || undefined,
       workMode,
       jobCategory,
+      governmentState: jobCategory === "Government Job" ? governmentState : undefined,
+      isTrending,
       employmentType,
       jobType: jobType.trim() || employmentType,
       qualification,
@@ -505,6 +514,16 @@ export function RecruiterDashboardPage() {
                       >
                         {job.jobCategory || "Job Portal"}
                       </span>
+                      {job.jobCategory === "Government Job" && job.governmentState && (
+                        <span className="rounded-full border border-amber-400/35 bg-amber-500/10 px-2.5 py-0.5 text-[10px] font-semibold text-amber-100">
+                          {job.governmentState}
+                        </span>
+                      )}
+                      {job.isTrending && (
+                        <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/15 px-2.5 py-0.5 text-[10px] font-bold text-orange-200">
+                          <Flame className="h-2.5 w-2.5 text-orange-400 fill-orange-400/50" /> Trending
+                        </span>
+                      )}
                       <span className="rounded-full border border-[#8B5CF6]/35 bg-[#8B5CF6]/15 px-2.5 py-0.5 text-[10px] font-semibold text-purple-200">
                         {job.employmentType}
                       </span>
@@ -697,6 +716,22 @@ export function RecruiterDashboardPage() {
                       <option value="Government Job">Government Job</option>
                     </select>
                   </div>
+                  {jobCategory === "Government Job" && (
+                    <div>
+                      <label className="text-xs font-medium text-amber-200 block mb-1.5">Government State *</label>
+                      <select
+                        value={governmentState}
+                        onChange={(e) => setGovernmentState(e.target.value)}
+                        className="w-full rounded-xl border border-amber-400/35 bg-[#0F1426] px-3 py-2.5 text-sm text-white"
+                      >
+                        {INDIAN_STATES.map((st) => (
+                          <option key={st} value={st}>
+                            {st}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                  )}
                   <div>
                     <label className="text-xs font-medium text-slate-300 block mb-1.5">Employment Type *</label>
                     <select
@@ -846,6 +881,40 @@ export function RecruiterDashboardPage() {
                       +{d} days
                     </button>
                   ))}
+                </div>
+
+                {/* Trending Job Radio Selection */}
+                <div className="pt-2 border-t border-white/10 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div>
+                    <div className="text-xs font-semibold text-orange-200 flex items-center gap-1.5">
+                      <Flame className="h-3.5 w-3.5 text-orange-400" /> Trending Job Highlight
+                    </div>
+                    <p className="text-[11px] text-slate-400">
+                      Show an animated fire badge on the card and feature it in Trending Jobs.
+                    </p>
+                  </div>
+                  <div className="flex items-center gap-4">
+                    <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-medium text-slate-200">
+                      <input
+                        type="radio"
+                        name="isTrending"
+                        checked={!isTrending}
+                        onChange={() => setIsTrending(false)}
+                        className="accent-[#8B5CF6]"
+                      />
+                      Regular
+                    </label>
+                    <label className="inline-flex items-center gap-2 cursor-pointer text-xs font-semibold text-orange-200">
+                      <input
+                        type="radio"
+                        name="isTrending"
+                        checked={isTrending}
+                        onChange={() => setIsTrending(true)}
+                        className="accent-orange-500"
+                      />
+                      Trending Job 🔥
+                    </label>
+                  </div>
                 </div>
               </div>
 

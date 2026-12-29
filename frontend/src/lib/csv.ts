@@ -55,6 +55,11 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
 
     const rawCat = get(["jobcategory", "category", "section"]).toLowerCase();
     const jobCategory: JobCategory = rawCat.includes("gov") ? "Government Job" : "Job Portal";
+    const governmentState =
+      get(["governmentstate", "govtstate", "state"]) ||
+      (jobCategory === "Government Job" ? "All India" : "");
+    const rawTrending = get(["istrending", "trending"]).toLowerCase();
+    const isTrending = rawTrending === "true" || rawTrending === "yes" || rawTrending === "1";
 
     const rawType = get(["employmenttype", "type"]).toLowerCase();
     let employmentType: EmploymentType = "Full-time";
@@ -106,6 +111,8 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
       officeLocation: get(["officelocation", "office"]) || undefined,
       workMode,
       jobCategory,
+      governmentState: governmentState || undefined,
+      isTrending,
       employmentType,
       jobType: get(["jobtype"]) || employmentType,
       qualification: get(["qualification", "degree", "eligibility"]) || "Any Graduate",
