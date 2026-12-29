@@ -1,4 +1,4 @@
-import React, { useEffect, useMemo, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { useNavigate, useSearchParams } from "react-router-dom";
 import { AnimatePresence, motion } from "framer-motion";
 import {
@@ -74,11 +74,14 @@ export function OnboardingPage() {
     }
   }, [isRecruiter, user?.onboardingCompleted, isEditMode, navigate]);
 
+  const hasPrefilledName = useRef(Boolean(existingPrefs?.fullName || user?.name));
+
   useEffect(() => {
-    if (user?.name && !fullName) {
+    if (!hasPrefilledName.current && user?.name) {
+      hasPrefilledName.current = true;
       setFullName(user.name);
     }
-  }, [user?.name, fullName]);
+  }, [user?.name]);
 
   const t = ONBOARDING_COPY[language];
 
