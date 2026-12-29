@@ -38,6 +38,7 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
 
   const headers = nonEmptyRows[0].map((h) => h.toLowerCase().replace(/[^a-z0-9]/g, ""));
   const out: ParsedCsvJob[] = [];
+  const seenKeys = new Set<string>();
 
   for (let i = 1; i < nonEmptyRows.length; i++) {
     const cols = nonEmptyRows[i];
@@ -123,6 +124,9 @@ export function parseJobsRows(rows: string[][]): ParsedCsvJob[] {
       )
     );
     const locationStr = locations.length > 0 ? locations.join(", ") : "Remote";
+    const dedupeKey = `${company.toLowerCase().replace(/\s+/g, " ")}::${title.toLowerCase().replace(/\s+/g, " ")}::${locationStr.toLowerCase().replace(/\s+/g, " ")}`;
+    if (seenKeys.has(dedupeKey)) continue;
+    seenKeys.add(dedupeKey);
 
     out.push({
       title,

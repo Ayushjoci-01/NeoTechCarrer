@@ -37,6 +37,23 @@ function isJobExpired(job: Job): boolean {
   return getDaysLeftInfo(job.deadlineDate).expired;
 }
 
+function getJobSignature(job: Pick<Job, "company" | "title" | "location">): string {
+  const norm = (s?: string) => (s || "").trim().toLowerCase().replace(/\s+/g, " ");
+  return `${norm(job.company)}::${norm(job.title)}::${norm(job.location)}`;
+}
+
+function dedupeJobs(jobs: Job[]): Job[] {
+  const seen = new Set<string>();
+  const unique: Job[] = [];
+  for (const job of jobs) {
+    const sig = getJobSignature(job);
+    if (seen.has(sig)) continue;
+    seen.add(sig);
+    unique.push(job);
+  }
+  return unique;
+}
+
 interface PersistedState {
   user: UserSession | null;
   jobs: Job[];
@@ -177,7 +194,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
             return bTime.localeCompare(aTime);
           });
         const expiredJobs = remoteJobs.filter(isJobExpired);
-        const activeJobs = remoteJobs.filter((j) => !isJobExpired(j));
+        const activeJobs = dedupeJobs(remoteJobs.filter((j) => !isJobExpired(j)));
         const activeSet = new Set(activeJobs.map((j) => j.id));
 
         if (expiredJobs.length > 0 && auth.currentUser && isRecruiterEmail(auth.currentUser.email)) {
@@ -544,6 +561,36 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const createJob = useCallback(
     (payload: Omit<Job, "id" | "postedAt" | "applicants" | "matchPercentage">): Job => {
+      const sig = getJobSignature(payload);
+      const existing = state.jobs.find((j) => getJobSignature(j) === sig);
+
+      if (existing) {
+        const updatedJob: Job = {
+          ...existing,
+          ...payload,
+          id: existing.id,
+          postedAt: "Updated just now",
+        };
+        setState((prev) => ({
+          ...prev,
+          jobs: prev.jobs.map((j) => (j.id === existing.id ? updatedJob : j)),
+        }));
+
+        if (auth.currentUser) {
+          const { id: _ignore, ...data } = updatedJob;
+          setDoc(
+            doc(db, "jobs", existing.id),
+            { ...data, updatedAt: new Date().toISOString() },
+            { merge: true }
+          ).catch((err) => {
+            console.error("[Firestore createJob dedupe update error]", err);
+          });
+        }
+
+        notify(`"${updatedJob.title}" already exists — updated existing posting.`, "info");
+        return updatedJob;
+      }
+
       const id = `job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
       const newJob: Job = {
         ...payload,
@@ -552,7 +599,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         applicants: 0,
         matchPercentage: Math.floor(86 + Math.random() * 12),
       };
-      setState((prev) => ({ ...prev, jobs: [newJob, ...prev.jobs] }));
+      setState((prev) => ({ ...prev, jobs: dedupeJobs([newJob, ...prev.jobs]) }));
 
       // Persist to Firestore if authenticated so every registered user receives it in real time
       if (auth.currentUser) {
@@ -570,7 +617,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       notify(`Published "${newJob.title}" to Explore Jobs!`, "success");
       return newJob;
     },
-    [notify]
+    [notify, state.jobs]
   );
 
   const updateJob = useCallback(
