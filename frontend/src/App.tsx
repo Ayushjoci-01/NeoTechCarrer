@@ -18,6 +18,7 @@ import { JobSeekerDashboardPage } from "./pages/JobSeekerDashboardPage";
 import { SavedJobsPage } from "./pages/SavedJobsPage";
 import { AboutPage } from "./pages/AboutPage";
 import { ContactPage } from "./pages/ContactPage";
+import { IndustryNewsPage } from "./pages/IndustryNewsPage";
 
 function RecruiterRoute({ children }: { children: React.ReactNode }) {
   const { user, isRecruiter, authReady, logout } = useApp();
@@ -153,6 +154,7 @@ function AnimatedRoutes() {
           <Route path="/saved" element={<AuthRoute requireProfile><SavedJobsPage /></AuthRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
+          <Route path="/news" element={<IndustryNewsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </motion.div>

@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Newspaper,
   User,
   X,
 } from "lucide-react";
@@ -17,6 +18,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/jobs", label: "Find Jobs", icon: Flame },
   { to: "/saved", label: "Saved", icon: Bookmark },
+  { to: "/news", label: "Industry News", icon: Newspaper },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },
 ];
