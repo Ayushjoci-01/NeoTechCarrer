@@ -11,32 +11,58 @@ export function BrandLogo({ size = 34, withText = true }: BrandLogoProps) {
       <svg
         width={size}
         height={size}
-        viewBox="0 0 44 44"
+        viewBox="0 0 48 48"
         fill="none"
         xmlns="http://www.w3.org/2000/svg"
         className="shrink-0 drop-shadow-[0_0_14px_rgba(139,92,246,0.55)]"
         aria-hidden="true"
       >
         <defs>
-          <linearGradient id="ntA_grad" x1="4" y1="4" x2="40" y2="40" gradientUnits="userSpaceOnUse">
+          <linearGradient id="ntA_grad" x1="4" y1="6" x2="44" y2="44" gradientUnits="userSpaceOnUse">
             <stop stopColor="#8B5CF6" />
             <stop offset="0.52" stopColor="#EC4899" />
             <stop offset="1" stopColor="#22D3EE" />
           </linearGradient>
-          <linearGradient id="ntA_bg" x1="0" y1="0" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+          <linearGradient id="ntA_bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
             <stop stopColor="#161233" />
             <stop offset="1" stopColor="#091B2C" />
           </linearGradient>
         </defs>
-        <rect x="2" y="2" width="40" height="40" rx="12" fill="url(#ntA_bg)" stroke="url(#ntA_grad)" strokeWidth="1.8" />
+        {/* Briefcase handle / career badge top */}
         <path
-          d="M13 31V13L31 31V13"
+          d="M18 10V8.2C18 6.98 18.98 6 20.2 6H27.8C29.02 6 30 6.98 30 8.2V10"
           stroke="url(#ntA_grad)"
-          strokeWidth="3.6"
+          strokeWidth="2.2"
+          strokeLinecap="round"
+        />
+        {/* Main rounded briefcase/shield frame */}
+        <rect
+          x="4"
+          y="10"
+          width="40"
+          height="34"
+          rx="11"
+          fill="url(#ntA_bg)"
+          stroke="url(#ntA_grad)"
+          strokeWidth="1.9"
+        />
+        {/* Rising career N + upward arrow */}
+        <path
+          d="M14 34V19L26 32V17"
+          stroke="url(#ntA_grad)"
+          strokeWidth="3.3"
           strokeLinecap="round"
           strokeLinejoin="round"
         />
-        <circle cx="31" cy="13" r="2.6" fill="#22D3EE" />
+        {/* Upward growth arrow at peak */}
+        <path
+          d="M26 17L34 17M34 17V25M34 17L26 25"
+          stroke="#22D3EE"
+          strokeWidth="2.8"
+          strokeLinecap="round"
+          strokeLinejoin="round"
+        />
+        <circle cx="34" cy="17" r="2.2" fill="#22D3EE" />
       </svg>
 
       {withText && (
