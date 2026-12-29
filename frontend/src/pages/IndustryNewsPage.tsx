@@ -533,13 +533,85 @@ export function IndustryNewsPage() {
 
   const topNews = filtered[0] ?? null;
 
-  const handleSwipe = useCallback((news: NewsCardItem, dir: "left" | "right") => {
-    setSwipedIds((prev) => (prev.includes(news.id) ? prev : [...prev, news.id]));
-    if (dir === "right") {
-      setSavedIds((prev) => (prev.includes(news.id) ? prev : [news.id, ...prev]));
-    }
-    setHistory((prev) => [{ id: news.id, dir }, ...prev].slice(0, 30));
-  }, []);
+  // Generate 1 brand-new AI news card on every swipe
+  const generateOneAiNews = useCallback(
+    async (currentItems: NewsCardItem[]) => {
+      const apiKey = (import.meta.env.VITE_GOOGLE_NEWS_API_KEY || "").trim();
+      if (!apiKey) return;
+
+      try {
+        const existingTitles = new Set(currentItems.map((i) => i.title.toLowerCase()));
+        const excludeList = currentItems
+          .slice(-12)
+          .map((i) => i.title)
+          .join(" | ");
+        const focusCat =
+          activeCat === "All"
+            ? "Technology, AI, Business, Industry, or Stock Market"
+            : activeCat;
+        const prompt = `Search today's latest breaking news (${todayKey}) about ${focusCat} (no jobs or recruitment). Return ONLY a valid JSON array with 1 brand-new story NOT in [${excludeList}]: [{"category":"Tech"|"AI"|"Business"|"Industry"|"Stock Market","title":"...","description":"...","url":"..."}]`;
+
+        const res = await fetch(
+          `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash:generateContent?key=${encodeURIComponent(
+            apiKey
+          )}`,
+          {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: prompt }] }],
+              tools: [{ google_search: {} }],
+              generationConfig: { temperature: 0.8 },
+            }),
+          }
+        );
+
+        if (!res.ok) return;
+        const data = (await res.json()) as {
+          candidates?: Array<{
+            content?: { parts?: Array<{ text?: string }> };
+            groundingMetadata?: { groundingChunks?: Array<{ web?: { uri?: string } }> };
+          }>;
+        };
+        const rawText = data.candidates?.[0]?.content?.parts?.map((p) => p.text || "").join("\n") || "";
+        const groundingUrls =
+          data.candidates?.[0]?.groundingMetadata?.groundingChunks
+            ?.map((c) => c.web?.uri || "")
+            .filter(Boolean) || [];
+
+        const parsed = extractJsonArray(rawText, groundingUrls).filter(
+          (n) => !existingTitles.has(n.title.toLowerCase())
+        );
+
+        if (parsed.length > 0) {
+          setItems((prev) => {
+            const next = [...prev, parsed[0]];
+            localStorage.setItem(
+              STORAGE_KEY,
+              JSON.stringify({ date: todayKey, fetchedAt: Date.now(), source: "google", items: next })
+            );
+            return next;
+          });
+          setSource("google");
+        }
+      } catch {
+        // silent fallback; batch loader keeps deck populated
+      }
+    },
+    [activeCat, todayKey]
+  );
+
+  const handleSwipe = useCallback(
+    (news: NewsCardItem, dir: "left" | "right") => {
+      setSwipedIds((prev) => (prev.includes(news.id) ? prev : [...prev, news.id]));
+      if (dir === "right") {
+        setSavedIds((prev) => (prev.includes(news.id) ? prev : [news.id, ...prev]));
+      }
+      setHistory((prev) => [{ id: news.id, dir }, ...prev].slice(0, 30));
+      generateOneAiNews(items);
+    },
+    [generateOneAiNews, items]
+  );
 
   const handleUndo = () => {
     if (history.length === 0) return;
