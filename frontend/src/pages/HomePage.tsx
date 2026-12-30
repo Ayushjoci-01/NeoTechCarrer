@@ -221,7 +221,7 @@ export function HomePage() {
   const isSamplePreview = useMemo(() => jobs.filter((j) => j.status !== "closed").length === 0, [jobs]);
 
   const trendingJobs = useMemo(() => {
-    const active = jobs.filter((j) => j.status !== "closed");
+    const active = jobs.filter((j) => j.status !== "closed" && !appliedJobIds.includes(j.id));
     if (active.length === 0) {
       return RAW_TRENDING_SHOWCASE.slice(0, 4).map((s) => ({
         id: s.id,
@@ -255,7 +255,7 @@ export function HomePage() {
     const period = Math.floor(Date.now() / TWO_DAYS_MS);
     const offset = period % pool.length;
     return [...pool.slice(offset), ...pool.slice(0, offset)];
-  }, [jobs]);
+  }, [jobs, appliedJobIds]);
 
   useEffect(() => {
     if (trendingJobs.length <= 1 || isPaused) return;

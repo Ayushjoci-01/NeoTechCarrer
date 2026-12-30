@@ -452,15 +452,20 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           direction === "left"
             ? Array.from(new Set([jobId, ...prev.passedJobIds]))
             : prev.passedJobIds.filter((id) => id !== jobId);
+        const savedJobIds =
+          direction === "right"
+            ? prev.savedJobIds.filter((id) => id !== jobId)
+            : prev.savedJobIds;
 
         if (prev.user?.id && auth.currentUser?.uid === prev.user.id) {
-          syncUserDoc(prev.user.id, { appliedJobIds, passedJobIds });
+          syncUserDoc(prev.user.id, { appliedJobIds, passedJobIds, savedJobIds });
         }
 
         return {
           ...prev,
           appliedJobIds,
           passedJobIds,
+          savedJobIds,
           jobHistory: [{ id: jobId, direction, targetType: "job" as const }, ...prev.jobHistory].slice(0, 25),
         };
       });

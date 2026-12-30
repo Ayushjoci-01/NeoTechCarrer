@@ -7,7 +7,7 @@ import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink
 
 export function SavedJobsPage() {
   const { jobs, savedJobIds, appliedJobIds, toggleSaveJob, swipeJob, notify } = useApp();
-  const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id));
+  const savedJobs = jobs.filter((j) => savedJobIds.includes(j.id) && !appliedJobIds.includes(j.id));
 
   return (
     <div className="mx-auto max-w-6xl px-5 pt-6 pb-12">
