@@ -13,7 +13,12 @@ export default defineConfig({
       },
     },
   },
+  esbuild: {
+    legalComments: "none",
+    drop: ["debugger"],
+  },
   build: {
+    minify: "esbuild",
     rollupOptions: {
       output: {
         manualChunks(id) {

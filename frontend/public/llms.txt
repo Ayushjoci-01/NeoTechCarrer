@@ -1,0 +1,23 @@
+# NeoTech Career Opportunities
+
+> NeoTech Career Opportunities (by NeoTech Ayush) is a free, mobile-friendly 3D swipe-based job recruitment platform and daily industry news hub for job seekers across India.
+
+## Core Pages
+
+- [Home](https://neo-tech-carrer.vercel.app/): Platform overview, live job statistics, trending job preview, and a 16-second interactive app walkthrough.
+- [Find Jobs](https://neo-tech-carrer.vercel.app/jobs): Unlimited 3D swipe-based job discovery filtered by qualification (B.Tech, BBA, MBA, BCA, Graduates), employment type (Full-time, Part-time, Internship), and state-wise Government Jobs, with direct official apply links.
+- [Industry News](https://neo-tech-carrer.vercel.app/news): Standalone daily AI-powered news deck covering Technology, AI, Business, Industry, and Stock Market headlines with full-article redirects.
+- [Saved Jobs](https://neo-tech-carrer.vercel.app/saved): Personal shortlist of bookmarked jobs with deadline tracking.
+- [About](https://neo-tech-carrer.vercel.app/about): Information about NeoTech Career Opportunities and its mission.
+- [Contact](https://neo-tech-carrer.vercel.app/contact): Direct contact form and details (Haldwani, Uttarakhand).
+
+## Key Features
+
+- Qualification-based and state-based job matching.
+- Automatic removal of expired job postings once application deadlines pass.
+- Real-time Notice Board announcements and bilingual onboarding (English & Hindi).
+
+## Contact
+
+- Email: joshiayushjoshi12@gmail.com
+- Location: Haldwani, Uttarakhand, India

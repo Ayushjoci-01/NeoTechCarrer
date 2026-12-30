@@ -22,6 +22,10 @@ export function CompanyAvatar({
       <img
         src={safeSrc}
         alt={`${name} logo`}
+        width={48}
+        height={48}
+        loading="lazy"
+        decoding="async"
         onError={() => setFailed(true)}
         className={`shrink-0 object-cover border border-white/15 bg-white/10 shadow-lg ${className}`}
       />

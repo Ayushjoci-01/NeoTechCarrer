@@ -99,10 +99,12 @@
 }
 
 .animate-float {
+  will-change: transform;
   animation: floatSlow 6s ease-in-out infinite;
 }
 
 .animate-float-delayed {
+  will-change: transform;
   animation: floatSlow 7s ease-in-out 1.4s infinite;
 }
 
@@ -114,6 +116,7 @@
 .animate-ticker-ltr {
   display: flex;
   width: max-content;
+  will-change: transform;
   animation: tickerLTR 26s linear infinite;
 }
 
