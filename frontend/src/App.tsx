@@ -1,24 +1,51 @@
-import React, { useEffect, useState } from "react";
+import React, { Suspense, lazy, useEffect } from "react";
 import { BrowserRouter, Navigate, Route, Routes, useLocation } from "react-router-dom";
-import { AnimatePresence, motion } from "framer-motion";
 import { AppProvider, useApp } from "./context/AppContext";
 import { Layout } from "./components/Layout";
-import { LoadingScreen } from "./components/LoadingScreen";
 import { HomePage } from "./pages/HomePage";
-import { ExploreJobsPage } from "./pages/ExploreJobsPage";
-import { JobDetailsPage } from "./pages/JobDetailsPage";
-import { AuthPage } from "./pages/AuthPage";
-import { OnboardingPage } from "./pages/OnboardingPage";
-import { ProfilePage } from "./pages/ProfilePage";
-import { AdminNoticesPage } from "./pages/AdminNoticesPage";
-import { AdminFeedbackPage } from "./pages/AdminFeedbackPage";
-import { AdminMessagesPage } from "./pages/AdminMessagesPage";
-import { RecruiterDashboardPage } from "./pages/RecruiterDashboardPage";
-import { JobSeekerDashboardPage } from "./pages/JobSeekerDashboardPage";
-import { SavedJobsPage } from "./pages/SavedJobsPage";
-import { AboutPage } from "./pages/AboutPage";
-import { ContactPage } from "./pages/ContactPage";
-import { IndustryNewsPage } from "./pages/IndustryNewsPage";
+
+const ExploreJobsPage = lazy(() =>
+  import("./pages/ExploreJobsPage").then((m) => ({ default: m.ExploreJobsPage }))
+);
+const JobDetailsPage = lazy(() =>
+  import("./pages/JobDetailsPage").then((m) => ({ default: m.JobDetailsPage }))
+);
+const AuthPage = lazy(() =>
+  import("./pages/AuthPage").then((m) => ({ default: m.AuthPage }))
+);
+const OnboardingPage = lazy(() =>
+  import("./pages/OnboardingPage").then((m) => ({ default: m.OnboardingPage }))
+);
+const ProfilePage = lazy(() =>
+  import("./pages/ProfilePage").then((m) => ({ default: m.ProfilePage }))
+);
+const AdminNoticesPage = lazy(() =>
+  import("./pages/AdminNoticesPage").then((m) => ({ default: m.AdminNoticesPage }))
+);
+const AdminFeedbackPage = lazy(() =>
+  import("./pages/AdminFeedbackPage").then((m) => ({ default: m.AdminFeedbackPage }))
+);
+const AdminMessagesPage = lazy(() =>
+  import("./pages/AdminMessagesPage").then((m) => ({ default: m.AdminMessagesPage }))
+);
+const RecruiterDashboardPage = lazy(() =>
+  import("./pages/RecruiterDashboardPage").then((m) => ({ default: m.RecruiterDashboardPage }))
+);
+const JobSeekerDashboardPage = lazy(() =>
+  import("./pages/JobSeekerDashboardPage").then((m) => ({ default: m.JobSeekerDashboardPage }))
+);
+const SavedJobsPage = lazy(() =>
+  import("./pages/SavedJobsPage").then((m) => ({ default: m.SavedJobsPage }))
+);
+const AboutPage = lazy(() =>
+  import("./pages/AboutPage").then((m) => ({ default: m.AboutPage }))
+);
+const ContactPage = lazy(() =>
+  import("./pages/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
+const IndustryNewsPage = lazy(() =>
+  import("./pages/IndustryNewsPage").then((m) => ({ default: m.IndustryNewsPage }))
+);
 
 function RecruiterRoute({ children }: { children: React.ReactNode }) {
   const { user, isRecruiter, authReady, logout } = useApp();
@@ -92,6 +119,14 @@ function AuthRoute({
   return <>{children}</>;
 }
 
+function RouteFallback() {
+  return (
+    <div className="flex min-h-[50svh] items-center justify-center text-sm text-slate-400">
+      Loading…
+    </div>
+  );
+}
+
 function AnimatedRoutes() {
   const location = useLocation();
 
@@ -100,15 +135,8 @@ function AnimatedRoutes() {
   }, [location.pathname]);
 
   return (
-    <AnimatePresence mode="wait">
-      <motion.div
-        key={location.pathname}
-        initial={{ opacity: 0, y: 10 }}
-        animate={{ opacity: 1, y: 0 }}
-        exit={{ opacity: 0, y: -8 }}
-        transition={{ duration: 0.24, ease: [0.16, 1, 0.3, 1] }}
-      >
-        <Routes location={location}>
+    <Suspense fallback={<RouteFallback />}>
+      <Routes location={location}>
           <Route path="/" element={<HomePage />} />
           <Route path="/jobs" element={<AuthRoute requireProfile><ExploreJobsPage /></AuthRoute>} />
           <Route path="/jobs/:id" element={<AuthRoute requireProfile><JobDetailsPage /></AuthRoute>} />
@@ -157,23 +185,14 @@ function AnimatedRoutes() {
           <Route path="/news" element={<IndustryNewsPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
-      </motion.div>
-    </AnimatePresence>
+    </Suspense>
   );
 }
 
 export default function App() {
-  const [booting, setBooting] = useState(true);
-
-  useEffect(() => {
-    const t = window.setTimeout(() => setBooting(false), 650);
-    return () => window.clearTimeout(t);
-  }, []);
-
   return (
     <BrowserRouter>
       <AppProvider>
-        <AnimatePresence>{booting && <LoadingScreen />}</AnimatePresence>
         <Layout>
           <AnimatedRoutes />
         </Layout>

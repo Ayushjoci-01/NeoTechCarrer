@@ -1,0 +1,44 @@
+<svg width="512" height="512" viewBox="0 0 48 48" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="ntA_grad" x1="4" y1="6" x2="44" y2="44" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#8B5CF6" />
+      <stop offset="0.52" stop-color="#EC4899" />
+      <stop offset="1" stop-color="#22D3EE" />
+    </linearGradient>
+    <linearGradient id="ntA_bg" x1="0" y1="0" x2="48" y2="48" gradientUnits="userSpaceOnUse">
+      <stop stop-color="#161233" />
+      <stop offset="1" stop-color="#091B2C" />
+    </linearGradient>
+  </defs>
+  <path
+    d="M18 10V8.2C18 6.98 18.98 6 20.2 6H27.8C29.02 6 30 6.98 30 8.2V10"
+    stroke="url(#ntA_grad)"
+    stroke-width="2.2"
+    stroke-linecap="round"
+  />
+  <rect
+    x="4"
+    y="10"
+    width="40"
+    height="34"
+    rx="11"
+    fill="url(#ntA_bg)"
+    stroke="url(#ntA_grad)"
+    stroke-width="1.9"
+  />
+  <path
+    d="M14 34V19L26 32V17"
+    stroke="url(#ntA_grad)"
+    stroke-width="3.3"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M26 17L34 17M34 17V25M34 17L26 25"
+    stroke="#22D3EE"
+    stroke-width="2.8"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <circle cx="34" cy="17" r="2.2" fill="#22D3EE" />
+</svg>

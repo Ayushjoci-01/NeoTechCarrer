@@ -1,5 +1,4 @@
 import { initializeApp } from "firebase/app";
-import { getAnalytics, isSupported } from "firebase/analytics";
 import { getAuth, GoogleAuthProvider } from "firebase/auth";
 import { initializeFirestore } from "firebase/firestore";
 
@@ -32,14 +31,22 @@ export function isRecruiterEmail(email?: string | null): boolean {
   return Boolean(email && email.trim().toLowerCase() === RECRUITER_EMAIL);
 }
 
-// Safely initialize Analytics only in supported browser environments
-export let analytics: ReturnType<typeof getAnalytics> | null = null;
+// Defer Analytics loading until after first paint / idle so gtag.js never blocks mobile FCP/LCP
 if (typeof window !== "undefined") {
-  isSupported()
-    .then((ok) => {
-      if (ok) analytics = getAnalytics(firebaseApp);
-    })
-    .catch(() => {
-      // Analytics blocked or unsupported — safely ignore
-    });
+  const loadAnalytics = () => {
+    import("firebase/analytics")
+      .then(async ({ getAnalytics, isSupported }) => {
+        if (await isSupported()) {
+          getAnalytics(firebaseApp);
+        }
+      })
+      .catch(() => {
+        // Analytics blocked or unsupported — safely ignore
+      });
+  };
+  if ("requestIdleCallback" in window) {
+    window.requestIdleCallback(loadAnalytics, { timeout: 4000 });
+  } else {
+    globalThis.setTimeout(loadAnalytics, 3500);
+  }
 }
