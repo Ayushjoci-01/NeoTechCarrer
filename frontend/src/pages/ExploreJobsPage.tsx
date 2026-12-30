@@ -129,7 +129,7 @@ function DraggableJobCard({
       dragElastic={0.85}
       onDragEnd={isTop ? handleDragEnd : undefined}
       whileDrag={{ cursor: "grabbing" }}
-      className={`absolute inset-0 flex flex-col justify-between overflow-hidden rounded-[28px] border bg-gradient-to-br ${ACCENT_GLOW[job.accent]} p-6 backdrop-blur-2xl select-none touch-none ${
+      className={`absolute inset-0 flex flex-col overflow-hidden rounded-[28px] border bg-gradient-to-br ${ACCENT_GLOW[job.accent]} p-5 sm:p-6 backdrop-blur-2xl select-none touch-none ${
         isTop && job.isTrending
           ? "border-orange-400/70 shadow-[0_0_55px_rgba(249,115,22,0.42),0_32px_90px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,210,140,0.28)]"
           : "border-white/15 shadow-[0_32px_90px_rgba(0,0,0,0.65),inset_0_1px_0_rgba(255,255,255,0.18)]"
@@ -160,19 +160,19 @@ function DraggableJobCard({
       )}
 
       {/* Top row */}
-      <div className="flex items-start justify-between gap-3">
-        <div className="flex items-center gap-3 min-w-0">
+      <div className="flex items-start justify-between gap-2 shrink-0">
+        <div className="flex items-center gap-2.5 min-w-0">
           <CompanyAvatar
             name={job.company}
             initials={job.logoInitials}
             imageUrl={job.companyImageUrl}
-            className="h-13 w-13 rounded-2xl text-base"
+            className="h-11 w-11 sm:h-13 sm:w-13 rounded-2xl text-sm sm:text-base"
           />
           <div className="min-w-0">
             <div className="text-sm font-bold text-white truncate">{job.company}</div>
-            <div className="flex flex-wrap items-center gap-1.5 text-xs text-slate-400">
+            <div className="flex flex-wrap items-center gap-1 text-[11px] sm:text-xs text-slate-400">
               <Clock className="h-3 w-3 shrink-0" />
-              <span>
+              <span className="truncate max-w-[140px] sm:max-w-none">
                 {getDaysLeftInfo(job.deadlineDate).label}
                 {formatDeadlineDate(job.deadlineDate) ? ` (${formatDeadlineDate(job.deadlineDate)})` : ""}
               </span>
@@ -186,14 +186,14 @@ function DraggableJobCard({
           </div>
         </div>
 
-        <div className="flex flex-wrap items-center justify-end gap-1.5">
+        <div className="flex flex-wrap items-center justify-end gap-1.5 shrink-0">
           {isWithinLast24Hours(job.createdAt) && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-emerald-200">
               NEW · 24h
             </span>
           )}
           {job.isTrending && (
-            <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/15 px-2.5 py-1 text-[11px] font-bold text-orange-200 shadow-[0_0_16px_rgba(249,115,22,0.35)]">
+            <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/15 px-2 py-0.5 text-[10px] sm:text-[11px] font-bold text-orange-200 shadow-[0_0_16px_rgba(249,115,22,0.35)]">
               <motion.span
                 aria-hidden="true"
                 animate={{
@@ -203,17 +203,12 @@ function DraggableJobCard({
                 transition={{ repeat: Infinity, duration: 1.4, ease: "easeInOut" }}
                 className="inline-flex"
               >
-                <Flame className="h-3.5 w-3.5 text-orange-400 fill-orange-500/60" />
+                <Flame className="h-3 w-3 sm:h-3.5 sm:w-3.5 text-orange-400 fill-orange-500/60" />
               </motion.span>
               Trending
             </span>
           )}
-          {job.qualification && (
-            <span className="hidden sm:inline-flex rounded-full border border-[#EC4899]/35 bg-[#EC4899]/15 px-2.5 py-1 text-[11px] font-semibold text-pink-200">
-              {job.qualification}
-            </span>
-          )}
-          <span className="rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/15 px-3 py-1 text-xs font-bold text-cyan-200">
+          <span className="rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/15 px-2.5 py-0.5 text-[11px] sm:text-xs font-bold text-cyan-200">
             {job.matchPercentage}% Match
           </span>
           <button
@@ -221,13 +216,13 @@ function DraggableJobCard({
             onPointerDown={(e) => e.stopPropagation()}
             onClick={onToggleSave}
             aria-label={isSaved ? "Remove from saved" : "Save job"}
-            className={`inline-flex h-9 w-9 items-center justify-center rounded-full border transition ${
+            className={`inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border transition ${
               isSaved
                 ? "border-[#EC4899]/60 bg-[#EC4899]/25 text-pink-200"
                 : "border-white/15 bg-white/5 text-slate-300 hover:text-white"
             }`}
           >
-            <Bookmark className={`h-4 w-4 ${isSaved ? "fill-current" : ""}`} />
+            <Bookmark className={`h-3.5 w-3.5 sm:h-4 sm:w-4 ${isSaved ? "fill-current" : ""}`} />
           </button>
           <button
             type="button"
@@ -235,42 +230,51 @@ function DraggableJobCard({
             onClick={onShare}
             aria-label="Share job"
             title="Share job"
-            className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:border-[#22D3EE]/50 hover:text-[#22D3EE] transition"
+            className="inline-flex h-8 w-8 sm:h-9 sm:w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-slate-300 hover:border-[#22D3EE]/50 hover:text-[#22D3EE] transition"
           >
-            <Share2 className="h-4 w-4" />
+            <Share2 className="h-3.5 w-3.5 sm:h-4 sm:w-4" />
           </button>
         </div>
       </div>
 
-      {/* Main body */}
-      <div className="my-auto py-4">
-        <h2 className="text-2xl sm:text-[1.72rem] font-extrabold leading-tight tracking-tight text-white">
+      {/* Main body — scrollable when job has lots of details so footer is never hidden */}
+      <div className="flex-1 min-h-0 overflow-y-auto py-3 pr-1 flex flex-col justify-center">
+        {job.qualification && (
+          <div className="mb-2">
+            <span className="inline-flex max-w-full truncate rounded-full border border-[#EC4899]/35 bg-[#EC4899]/15 px-2.5 py-0.5 text-[11px] font-semibold text-pink-200">
+              {job.qualification}
+            </span>
+          </div>
+        )}
+
+        <h2 className="text-xl sm:text-[1.65rem] font-extrabold leading-tight tracking-tight text-white line-clamp-2">
           {job.title}
         </h2>
 
-        <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs sm:text-sm text-slate-300">
-          <span className="inline-flex items-center gap-1.5">
-            <MapPin className="h-3.5 w-3.5 text-[#22D3EE]" /> {job.location}
+        <div className="mt-2.5 flex flex-wrap gap-x-3 gap-y-1 text-xs sm:text-sm text-slate-300">
+          <span className="inline-flex items-center gap-1.5 min-w-0">
+            <MapPin className="h-3.5 w-3.5 shrink-0 text-[#22D3EE]" />
+            <span className="line-clamp-1">{job.location}</span>
           </span>
-          <span className="inline-flex items-center gap-1.5">
+          <span className="inline-flex items-center gap-1.5 shrink-0">
             <Briefcase className="h-3.5 w-3.5 text-[#8B5CF6]" /> {job.workMode} · {job.employmentType}
           </span>
         </div>
 
-        <div className="mt-3 inline-flex items-center gap-2 rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-sm font-bold text-cyan-100">
-          {job.salaryRange}
+        <div className="mt-2.5 inline-flex flex-wrap items-center gap-1.5 self-start rounded-xl border border-white/10 bg-white/5 px-3 py-1.5 text-xs sm:text-sm font-bold text-cyan-100">
+          <span>{job.salaryRange}</span>
           <span className="text-xs font-medium text-slate-400">· {job.experience}</span>
         </div>
 
-        <p className="mt-4 text-sm leading-relaxed text-slate-300 line-clamp-3">
+        <p className="mt-3 text-xs sm:text-sm leading-relaxed text-slate-300 line-clamp-3">
           {job.shortDescription}
         </p>
 
-        <div className="mt-4 flex flex-wrap gap-1.5">
-          {job.skills.slice(0, 5).map((skill) => (
+        <div className="mt-3 flex flex-wrap gap-1.5">
+          {job.skills.slice(0, 4).map((skill) => (
             <span
               key={skill}
-              className="rounded-full border border-[#8B5CF6]/30 bg-[#8B5CF6]/15 px-2.5 py-1 text-xs font-medium text-purple-200"
+              className="rounded-full border border-[#8B5CF6]/30 bg-[#8B5CF6]/15 px-2.5 py-0.5 text-[11px] font-medium text-purple-200"
             >
               {skill}
             </span>
@@ -278,17 +282,18 @@ function DraggableJobCard({
         </div>
       </div>
 
-      {/* Card footer */}
-      <div className="flex items-center justify-between gap-2 pt-3.5 border-t border-white/10 text-xs">
+      {/* Card footer — always pinned and visible */}
+      <div className="shrink-0 flex items-center justify-between gap-2 pt-3 border-t border-white/10 text-xs">
         <span className="inline-flex items-center gap-1.5 text-slate-400">
           <Heart className="h-3.5 w-3.5 text-[#22D3EE]" />
-          Tap ♥ or swipe right to apply
+          <span className="hidden xs:inline">Tap ♥ or swipe right</span>
+          <span className="xs:hidden">Swipe → apply</span>
         </span>
         <button
           type="button"
           onPointerDown={(e) => e.stopPropagation()}
           onClick={onOpenDetails}
-          className="inline-flex items-center gap-1 font-semibold text-[#22D3EE] hover:underline"
+          className="inline-flex items-center gap-1 font-semibold text-[#22D3EE] hover:underline shrink-0"
         >
           Job Details <ArrowUpRight className="h-3.5 w-3.5" />
         </button>
@@ -515,7 +520,7 @@ export function ExploreJobsPage() {
           </span>
         </div>
 
-        <div className="relative h-[500px] sm:h-[520px] w-full max-w-[440px]">
+        <div className="relative h-[530px] sm:h-[550px] w-full max-w-[440px]">
           {/* Animated outer fire aura when top card is marked Trending */}
           {topJob?.isTrending && (
             <div aria-hidden="true" className="pointer-events-none absolute -inset-4 z-0">

@@ -177,7 +177,7 @@ export function Navbar() {
 
         {/* Mobile menu drawer */}
         {open && (
-          <div className="glass mt-2 rounded-3xl p-3 lg:hidden flex flex-col gap-1">
+          <div className="glass mt-2 rounded-3xl p-3 lg:hidden flex flex-col gap-1 max-h-[calc(100svh-88px)] overflow-y-auto">
             {NAV_ITEMS.map((item) => (
               <NavLink
                 key={item.to}

@@ -69,7 +69,7 @@ export function JobDetailsPage() {
             </div>
           </div>
 
-          <div className="flex items-center gap-2.5">
+          <div className="flex flex-wrap items-center gap-2.5 w-full md:w-auto">
             <button
               type="button"
               onClick={() => shareJobLink(job, notify)}
@@ -176,7 +176,7 @@ export function JobDetailsPage() {
               <div className="text-[11px] font-semibold uppercase tracking-wider text-cyan-300">
                 Official Recruitment Link
               </div>
-              <div className="truncate text-sm text-slate-200 mt-0.5">{applyHost} · {safeApplyUrl}</div>
+              <div className="break-all text-xs sm:text-sm text-slate-200 mt-0.5">{applyHost} · {safeApplyUrl}</div>
             </div>
             <a
               href={safeApplyUrl}
