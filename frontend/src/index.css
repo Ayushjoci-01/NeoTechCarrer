@@ -123,3 +123,76 @@
 .ticker-wrap:hover .animate-ticker-ltr {
   animation-play-state: paused;
 }
+
+/* Light Mode Theme Overrides */
+html.light,
+html.light body {
+  background-color: #f4f6fb;
+  color: #0f172a;
+}
+
+html.light .bg-\[\#080B16\],
+html.light .bg-\[\#080B16\]\/75,
+html.light .bg-\[\#080B16\]\/80,
+html.light .bg-\[\#080B16\]\/85,
+html.light .bg-\[\#0D1122\],
+html.light .bg-\[\#0F1426\],
+html.light .bg-\[\#0F1426\]\/80,
+html.light .bg-\[\#0F1426\]\/85,
+html.light .bg-\[\#0F1426\]\/90 {
+  background-color: #ffffff !important;
+  color: #0f172a !important;
+}
+
+html.light .glass,
+html.light .glass-card,
+html.light .glass-soft {
+  background: rgba(255, 255, 255, 0.88) !important;
+  border-color: rgba(15, 23, 42, 0.12) !important;
+  box-shadow: 0 12px 34px rgba(15, 23, 42, 0.08) !important;
+  color: #0f172a !important;
+}
+
+html.light .text-white {
+  color: #0f172a !important;
+}
+
+html.light .gradient-bg,
+html.light .gradient-bg.text-white,
+html.light .gradient-bg .text-white {
+  color: #ffffff !important;
+}
+
+html.light .text-slate-100,
+html.light .text-slate-200 {
+  color: #1e293b !important;
+}
+
+html.light .text-slate-300 {
+  color: #334155 !important;
+}
+
+html.light .text-slate-400,
+html.light .text-slate-500 {
+  color: #475569 !important;
+}
+
+html.light .border-white\/10,
+html.light .border-white\/12,
+html.light .border-white\/15,
+html.light .border-white\/20 {
+  border-color: rgba(15, 23, 42, 0.14) !important;
+}
+
+html.light .bg-white\/5,
+html.light .bg-white\/10 {
+  background-color: rgba(15, 23, 42, 0.05) !important;
+}
+
+html.light .gradient-text {
+  background: linear-gradient(95deg, #5b21b6 0%, #db2777 55%, #0284c7 100%);
+  -webkit-background-clip: text;
+  background-clip: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+}

@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Bookmark,
@@ -7,7 +7,9 @@ import {
   LayoutDashboard,
   LogOut,
   Menu,
+  Moon,
   Newspaper,
+  Sun,
   User,
   X,
 } from "lucide-react";
@@ -26,7 +28,32 @@ const NAV_ITEMS = [
 export function Navbar() {
   const { user, isRecruiter, savedJobIds, appliedJobIds, logout } = useApp();
   const [open, setOpen] = useState(false);
+  const [theme, setTheme] = useState<"dark" | "light">(() => {
+    try {
+      return localStorage.getItem("neotech_theme") === "light" ? "light" : "dark";
+    } catch {
+      return "dark";
+    }
+  });
   const navigate = useNavigate();
+
+  useEffect(() => {
+    const root = document.documentElement;
+    if (theme === "light") {
+      root.classList.add("light");
+      root.classList.remove("dark");
+    } else {
+      root.classList.remove("light");
+      root.classList.add("dark");
+    }
+    try {
+      localStorage.setItem("neotech_theme", theme);
+    } catch {
+      // ignore storage errors
+    }
+  }, [theme]);
+
+  const toggleTheme = () => setTheme((prev) => (prev === "dark" ? "light" : "dark"));
 
   const dashPath = isRecruiter ? "/admin" : "/dashboard/seeker";
 
@@ -65,6 +92,15 @@ export function Navbar() {
 
           {/* Right actions */}
           <div className="hidden lg:flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              title={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/15 bg-white/5 text-amber-300 hover:bg-white/10 transition"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            </button>
             {user ? (
               <>
                 {!isRecruiter && (
@@ -118,15 +154,25 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile toggle */}
-          <button
-            type="button"
-            onClick={() => setOpen((o) => !o)}
-            className="lg:hidden inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white"
-            aria-label="Toggle navigation"
-          >
-            {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-          </button>
+          {/* Mobile theme & menu toggles */}
+          <div className="lg:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={toggleTheme}
+              aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/5 text-amber-300"
+            >
+              {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-indigo-600" />}
+            </button>
+            <button
+              type="button"
+              onClick={() => setOpen((o) => !o)}
+              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white"
+              aria-label="Toggle navigation"
+            >
+              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+            </button>
+          </div>
         </nav>
 
         {/* Mobile menu drawer */}
