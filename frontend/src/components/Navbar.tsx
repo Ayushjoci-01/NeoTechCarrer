@@ -60,9 +60,9 @@ export function Navbar() {
   return (
     <header className="sticky top-0 z-40 pt-3 px-3 sm:px-5">
       <div className="mx-auto max-w-7xl">
-        <nav className="glass flex items-center justify-between gap-4 rounded-full px-4 py-2.5">
-          <Link to="/" onClick={() => setOpen(false)} className="shrink-0">
-            <BrandLogo size={34} />
+        <nav className="glass flex items-center justify-between gap-2 sm:gap-4 rounded-full px-3 sm:px-4 py-2 sm:py-2.5">
+          <Link to="/" onClick={() => setOpen(false)} className="min-w-0 flex-1 lg:flex-none lg:shrink-0">
+            <BrandLogo size={32} />
           </Link>
 
           {/* Desktop links */}
@@ -154,23 +154,45 @@ export function Navbar() {
             )}
           </div>
 
-          {/* Mobile theme & menu toggles */}
-          <div className="lg:hidden flex items-center gap-2">
+          {/* Mobile profile, theme & menu toggles */}
+          <div className="lg:hidden flex items-center gap-1.5 shrink-0">
+            {user && !isRecruiter && (
+              <Link
+                to="/profile"
+                onClick={() => setOpen(false)}
+                aria-label="My Profile"
+                title="My Profile"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#EC4899]/40 bg-[#EC4899]/15 text-[#EC4899]"
+              >
+                <User className="h-4 w-4" />
+              </Link>
+            )}
+            {user && isRecruiter && (
+              <Link
+                to="/admin"
+                onClick={() => setOpen(false)}
+                aria-label="Admin Panel"
+                title="Admin Panel"
+                className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 text-[#8B5CF6]"
+              >
+                <LayoutDashboard className="h-4 w-4" />
+              </Link>
+            )}
             <button
               type="button"
               onClick={toggleTheme}
               aria-label={theme === "dark" ? "Switch to Light Mode" : "Switch to Dark Mode"}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/5 text-amber-300"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/5 text-amber-300"
             >
               {theme === "dark" ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4 text-indigo-600" />}
             </button>
             <button
               type="button"
               onClick={() => setOpen((o) => !o)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white"
+              className="inline-flex h-9 w-9 items-center justify-center rounded-full border border-white/12 bg-white/5 text-white"
               aria-label="Toggle navigation"
             >
-              {open ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
+              {open ? <X className="h-4 w-4" /> : <Menu className="h-4 w-4" />}
             </button>
           </div>
         </nav>

@@ -7,7 +7,7 @@ interface BrandLogoProps {
 
 export function BrandLogo({ size = 34, withText = true }: BrandLogoProps) {
   return (
-    <div className="inline-flex items-center gap-2.5 select-none">
+    <div className="inline-flex items-center gap-2 sm:gap-2.5 select-none min-w-0 max-w-full">
       <svg
         width={size}
         height={size}
@@ -66,11 +66,11 @@ export function BrandLogo({ size = 34, withText = true }: BrandLogoProps) {
       </svg>
 
       {withText && (
-        <div className="flex flex-col leading-none">
-          <span className="text-[14px] sm:text-[15px] font-bold tracking-tight text-white">
+        <div className="flex flex-col leading-none min-w-0">
+          <span className="text-[12.5px] sm:text-[15px] font-bold tracking-tight text-white truncate">
             NeoTech <span className="font-medium text-[#22D3EE]">Career Opportunities</span>
           </span>
-          <span className="text-[9.5px] font-medium tracking-[0.12em] uppercase text-slate-400 mt-0.5">
+          <span className="hidden sm:block text-[9.5px] font-medium tracking-[0.12em] uppercase text-slate-400 mt-0.5 truncate">
             Connecting Talent with Opportunity
           </span>
         </div>
