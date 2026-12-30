@@ -1,4 +1,4 @@
-import React, { useMemo, useRef, useState } from "react";
+import React, { useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { Link } from "react-router-dom";
 import {
@@ -25,6 +25,37 @@ import { daysFromNowIso, getDaysLeftInfo, normalizeExternalUrl } from "../lib/ur
 import type { AccentTone, EmploymentType, Job, JobCategory, WorkMode } from "../types";
 
 const ADMIN_SECTIONS = ["All", "Job Portal", "Government Job", "Internship", "Full-time", "Part-time"] as const;
+const JOB_DRAFT_KEY = "neotech_admin_create_job_draft_v1";
+
+interface JobFormDraft {
+  title: string;
+  company: string;
+  companyImageUrl: string;
+  locationsList: string[];
+  locationInput: string;
+  officeLocation: string;
+  workMode: WorkMode;
+  jobCategory: JobCategory;
+  governmentState: string;
+  isTrending: boolean;
+  employmentType: EmploymentType;
+  jobType: string;
+  selectedQualifications: string[];
+  requisitionId: string;
+  salaryRange: string;
+  experience: string;
+  language: string;
+  workShift: string;
+  deadlineDate: string;
+  requiredSkill: string;
+  masterSkill: string;
+  skills: string[];
+  skillInput: string;
+  shortDescription: string;
+  description: string;
+  applyUrl: string;
+  accent: AccentTone;
+}
 
 export function RecruiterDashboardPage() {
   const {
@@ -73,19 +104,9 @@ export function RecruiterDashboardPage() {
   const [description, setDescription] = useState("");
   const [applyUrl, setApplyUrl] = useState("");
   const [accent, setAccent] = useState<AccentTone>("purple");
+  const [draftSavedAt, setDraftSavedAt] = useState<string>("");
 
-  const filteredJobs = useMemo(() => {
-    return jobs.filter((job) => {
-      if (sectionFilter === "All") return true;
-      if (sectionFilter === "Job Portal" || sectionFilter === "Government Job") {
-        return (job.jobCategory || "Job Portal") === sectionFilter;
-      }
-      return job.employmentType === sectionFilter;
-    });
-  }, [jobs, sectionFilter]);
-
-  const openCreate = () => {
-    setEditingId(null);
+  const resetFormFields = () => {
     setTitle("");
     setCompany("");
     setCompanyImageUrl("");
@@ -113,7 +134,140 @@ export function RecruiterDashboardPage() {
     setDescription("");
     setApplyUrl("");
     setAccent("purple");
+  };
+
+  // Auto-save Create New Job Posting draft until posted
+  useEffect(() => {
+    if (!showModal || editingId) return;
+    try {
+      const draft: JobFormDraft = {
+        title,
+        company,
+        companyImageUrl,
+        locationsList,
+        locationInput,
+        officeLocation,
+        workMode,
+        jobCategory,
+        governmentState,
+        isTrending,
+        employmentType,
+        jobType,
+        selectedQualifications,
+        requisitionId,
+        salaryRange,
+        experience,
+        language,
+        workShift,
+        deadlineDate,
+        requiredSkill,
+        masterSkill,
+        skills,
+        skillInput,
+        shortDescription,
+        description,
+        applyUrl,
+        accent,
+      };
+      localStorage.setItem(JOB_DRAFT_KEY, JSON.stringify(draft));
+      setDraftSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
+    } catch {
+      // ignore storage errors
+    }
+  }, [
+    showModal,
+    editingId,
+    title,
+    company,
+    companyImageUrl,
+    locationsList,
+    locationInput,
+    officeLocation,
+    workMode,
+    jobCategory,
+    governmentState,
+    isTrending,
+    employmentType,
+    jobType,
+    selectedQualifications,
+    requisitionId,
+    salaryRange,
+    experience,
+    language,
+    workShift,
+    deadlineDate,
+    requiredSkill,
+    masterSkill,
+    skills,
+    skillInput,
+    shortDescription,
+    description,
+    applyUrl,
+    accent,
+  ]);
+
+  const filteredJobs = useMemo(() => {
+    return jobs.filter((job) => {
+      if (sectionFilter === "All") return true;
+      if (sectionFilter === "Job Portal" || sectionFilter === "Government Job") {
+        return (job.jobCategory || "Job Portal") === sectionFilter;
+      }
+      return job.employmentType === sectionFilter;
+    });
+  }, [jobs, sectionFilter]);
+
+  const openCreate = () => {
+    setEditingId(null);
+    try {
+      const raw = localStorage.getItem(JOB_DRAFT_KEY);
+      if (raw) {
+        const d = JSON.parse(raw) as Partial<JobFormDraft>;
+        setTitle(d.title ?? "");
+        setCompany(d.company ?? "");
+        setCompanyImageUrl(d.companyImageUrl ?? "");
+        setLocationsList(d.locationsList?.length ? d.locationsList : ["Remote"]);
+        setLocationInput(d.locationInput ?? "");
+        setOfficeLocation(d.officeLocation ?? "");
+        setWorkMode(d.workMode ?? "Remote");
+        setJobCategory(d.jobCategory ?? "Job Portal");
+        setGovernmentState(d.governmentState ?? "All India");
+        setIsTrending(Boolean(d.isTrending));
+        setEmploymentType(d.employmentType ?? "Full-time");
+        setJobType(d.jobType ?? "Permanent");
+        setSelectedQualifications(d.selectedQualifications?.length ? d.selectedQualifications : ["B.Tech / B.E."]);
+        setRequisitionId(d.requisitionId ?? "");
+        setSalaryRange(d.salaryRange ?? "₹12L – ₹20L / yr");
+        setExperience(d.experience ?? "0–3 yrs");
+        setLanguage(d.language ?? "English");
+        setWorkShift(d.workShift ?? "Day Shift");
+        setDeadlineDate(d.deadlineDate ?? daysFromNowIso(15));
+        setRequiredSkill(d.requiredSkill ?? "");
+        setMasterSkill(d.masterSkill ?? "");
+        setSkills(d.skills ?? ["React", "TypeScript"]);
+        setSkillInput(d.skillInput ?? "");
+        setShortDescription(d.shortDescription ?? "");
+        setDescription(d.description ?? "");
+        setApplyUrl(d.applyUrl ?? "");
+        setAccent(d.accent ?? "purple");
+        setShowModal(true);
+        return;
+      }
+    } catch {
+      // fallback to clean defaults
+    }
+    resetFormFields();
     setShowModal(true);
+  };
+
+  const clearDraft = () => {
+    try {
+      localStorage.removeItem(JOB_DRAFT_KEY);
+    } catch {
+      // ignore storage errors
+    }
+    resetFormFields();
+    setDraftSavedAt("");
+    notify("Draft cleared");
   };
 
   const openEdit = (job: Job) => {
@@ -263,6 +417,12 @@ export function RecruiterDashboardPage() {
       setSuccessBanner(`Job "${payload.title}" updated successfully!`);
     } else {
       createJob(payload);
+      try {
+        localStorage.removeItem(JOB_DRAFT_KEY);
+      } catch {
+        // ignore storage errors
+      }
+      setDraftSavedAt("");
       setSuccessBanner(`Job Publish Successful! "${payload.title}" at ${payload.company} is now live.`);
       setPublishPopup({
         title: "Job Publish Successful!",
@@ -666,9 +826,25 @@ export function RecruiterDashboardPage() {
               {/* Sticky Modal Header */}
               <div className="flex items-center justify-between px-6 py-5 sm:px-8 border-b border-white/10 bg-[#0D1122]/90 shrink-0">
                 <div>
-                  <h2 className="text-xl sm:text-2xl font-extrabold text-white">
-                    {editingId ? "Edit Job Posting" : "Create New Job Posting"}
-                  </h2>
+                  <div className="flex flex-wrap items-center gap-2.5">
+                    <h2 className="text-xl sm:text-2xl font-extrabold text-white">
+                      {editingId ? "Edit Job Posting" : "Create New Job Posting"}
+                    </h2>
+                    {!editingId && draftSavedAt && (
+                      <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+                        <Check className="h-3 w-3" /> Auto-saved {draftSavedAt}
+                      </span>
+                    )}
+                    {!editingId && (
+                      <button
+                        type="button"
+                        onClick={clearDraft}
+                        className="rounded-full border border-white/15 bg-white/5 px-2.5 py-0.5 text-[11px] font-medium text-slate-300 hover:bg-white/10 hover:text-white transition"
+                      >
+                        Clear Draft
+                      </button>
+                    )}
+                  </div>
                   <p className="text-xs text-slate-400 mt-0.5">
                     Fill in the 4 sections below to publish a clear, well-structured opportunity.
                   </p>
