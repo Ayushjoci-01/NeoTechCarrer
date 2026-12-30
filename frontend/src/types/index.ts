@@ -40,6 +40,7 @@ export interface Job {
   matchPercentage: number;
   accent: AccentTone;
   postedAt: string;
+  createdAt?: string;
   applyUrl?: string;
   status?: "active" | "paused" | "closed";
   applicants?: number;

@@ -82,6 +82,13 @@ function parseDeadlineDate(raw?: string | null): Date | null {
   return parsed;
 }
 
+export function isWithinLast24Hours(createdAt?: string | null): boolean {
+  if (!createdAt) return false;
+  const ts = new Date(createdAt).getTime();
+  if (Number.isNaN(ts)) return false;
+  return Date.now() - ts <= 24 * 60 * 60 * 1000;
+}
+
 export function formatDeadlineDate(deadlineDate?: string | null): string {
   const target = parseDeadlineDate(deadlineDate);
   if (!target || Number.isNaN(target.getTime())) return "";

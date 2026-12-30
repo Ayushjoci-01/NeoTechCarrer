@@ -649,10 +649,12 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
 
       const id = `job-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const nowIso = new Date().toISOString();
       const newJob: Job = {
         ...payload,
         id,
         postedAt: "Just now",
+        createdAt: nowIso,
         applicants: 0,
         matchPercentage: Math.floor(86 + Math.random() * 12),
       };
@@ -664,7 +666,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         setDoc(doc(db, "jobs", id), {
           ...data,
           createdBy: auth.currentUser.uid,
-          createdAt: new Date().toISOString(),
+          createdAt: nowIso,
         }).catch((err) => {
           console.error("[Firestore createJob error]", err);
           notify("Saved locally, but Firestore sync failed. Check Firebase Firestore Rules.", "error");

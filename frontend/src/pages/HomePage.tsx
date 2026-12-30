@@ -17,7 +17,7 @@ import { TiltCard } from "../components/TiltCard";
 import { CompanyAvatar } from "../components/CompanyAvatar";
 import { AppTourVideo } from "../components/AppTourVideo";
 import { useApp } from "../context/AppContext";
-import { getDaysLeftInfo } from "../lib/url";
+import { getDaysLeftInfo, isWithinLast24Hours } from "../lib/url";
 
 const TWO_DAYS_MS = 2 * 24 * 60 * 60 * 1000;
 const CYCLE_MS = 3200;
@@ -250,8 +250,9 @@ export function HomePage() {
         status: "active" as const,
       }));
     }
+    const latest24h = active.filter((j) => isWithinLast24Hours(j.createdAt));
     const trendingOnly = active.filter((j) => j.isTrending);
-    const pool = trendingOnly.length > 0 ? trendingOnly : active;
+    const pool = latest24h.length > 0 ? latest24h : trendingOnly.length > 0 ? trendingOnly : active;
     const period = Math.floor(Date.now() / TWO_DAYS_MS);
     const offset = period % pool.length;
     return [...pool.slice(offset), ...pool.slice(0, offset)];

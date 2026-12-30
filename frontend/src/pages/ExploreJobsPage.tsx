@@ -27,10 +27,10 @@ import { FeedbackModal } from "../components/FeedbackModal";
 import { SupportModal } from "../components/SupportModal";
 import { useApp } from "../context/AppContext";
 import { INDIAN_STATES, QUALIFICATION_OPTIONS } from "../data/onboardingData";
-import { formatDeadlineDate, getDaysLeftInfo, normalizeExternalUrl, shareJobLink } from "../lib/url";
+import { formatDeadlineDate, getDaysLeftInfo, isWithinLast24Hours, normalizeExternalUrl, shareJobLink } from "../lib/url";
 import type { AccentTone, Job } from "../types";
 
-const JOB_SECTIONS = ["All", "Full-time", "Part-time", "Internship", "Job Portal", "Government Job"] as const;
+const JOB_SECTIONS = ["All", "Latest (24h)", "Full-time", "Part-time", "Internship", "Job Portal", "Government Job"] as const;
 
 function matchesQualification(job: Job, targetQual: string): boolean {
   if (!targetQual || targetQual === "All" || targetQual === "Any Graduate") return true;
@@ -187,6 +187,11 @@ function DraggableJobCard({
         </div>
 
         <div className="flex flex-wrap items-center justify-end gap-1.5">
+          {isWithinLast24Hours(job.createdAt) && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/50 bg-emerald-500/15 px-2.5 py-1 text-[11px] font-bold text-emerald-200">
+              NEW · 24h
+            </span>
+          )}
           {job.isTrending && (
             <span className="inline-flex items-center gap-1 rounded-full border border-orange-400/50 bg-orange-500/15 px-2.5 py-1 text-[11px] font-bold text-orange-200 shadow-[0_0_16px_rgba(249,115,22,0.35)]">
               <motion.span
@@ -377,6 +382,9 @@ export function ExploreJobsPage() {
       .filter((j) => matchesGovernmentState(j, stateFilter))
       .filter((j) => {
         if (sectionFilter === "All") return true;
+        if (sectionFilter === "Latest (24h)") {
+          return isWithinLast24Hours(j.createdAt);
+        }
         if (sectionFilter === "Job Portal" || sectionFilter === "Government Job") {
           return (j.jobCategory || "Job Portal") === sectionFilter;
         }
@@ -387,6 +395,12 @@ export function ExploreJobsPage() {
         return `${j.title} ${j.company} ${j.location} ${j.governmentState || ""} ${j.qualification || ""} ${j.skills.join(" ")}`
           .toLowerCase()
           .includes(q);
+      })
+      .sort((a, b) => {
+        const aRecent = isWithinLast24Hours(a.createdAt) ? 1 : 0;
+        const bRecent = isWithinLast24Hours(b.createdAt) ? 1 : 0;
+        if (aRecent !== bRecent) return bRecent - aRecent;
+        return (b.createdAt || "").localeCompare(a.createdAt || "");
       });
   }, [jobs, appliedJobIds, passedJobIds, workMode, qualFilter, stateFilter, sectionFilter, query]);
 
