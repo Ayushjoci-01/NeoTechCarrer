@@ -35,6 +35,9 @@ const JOB_SECTIONS = ["All", "Full-time", "Part-time", "Internship", "Job Portal
 function matchesQualification(job: Job, targetQual: string): boolean {
   if (!targetQual || targetQual === "All" || targetQual === "Any Graduate") return true;
   const tq = targetQual.trim().toLowerCase();
+  if (tq === "government job" && (job.jobCategory || "Job Portal") === "Government Job") {
+    return true;
+  }
   const list =
     job.qualifications && job.qualifications.length > 0
       ? job.qualifications

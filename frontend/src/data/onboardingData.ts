@@ -111,6 +111,7 @@ export const QUALIFICATION_OPTIONS: { id: string; en: string; hi: string; domain
   { id: "M.Tech / MCA", en: "M.Tech / MCA", hi: "एम.टेक / एमसीए", domainHint: "Senior Engineering, AI/ML, Data Science" },
   { id: "Diploma", en: "Diploma / ITI", hi: "डिप्लोमा / आईटीआई", domainHint: "Technical, Field, Design, Support" },
   { id: "10th / 12th", en: "10th / 12th Pass", hi: "10वीं / 12वीं पास", domainHint: "Data Entry, Support, Internships" },
+  { id: "Government Job", en: "Government Job (SSC / UPSC / State)", hi: "सरकारी नौकरी (SSC / UPSC / राज्य)", domainHint: "Central & State Government Exams" },
   { id: "Any Graduate", en: "Any Graduate", hi: "कोई भी ग्रेजुएट", domainHint: "All Domains" },
 ];
 
