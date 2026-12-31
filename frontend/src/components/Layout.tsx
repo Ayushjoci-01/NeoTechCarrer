@@ -1,5 +1,6 @@
 import React, { Suspense, lazy, useEffect, useState } from "react";
 import { Navbar } from "./Navbar";
+import { NewYearBanner } from "./NewYearBanner";
 import { NoticeTicker } from "./NoticeTicker";
 import { Footer } from "./Footer";
 import { MatchOverlay } from "./MatchOverlay";
@@ -34,6 +35,7 @@ export function Layout({ children }: { children: React.ReactNode }) {
           className="pointer-events-none fixed inset-0 z-0 bg-[radial-gradient(ellipse_at_top_left,rgba(139,92,246,0.18),transparent_55%),radial-gradient(ellipse_at_bottom_right,rgba(34,211,238,0.14),transparent_55%)]"
         />
       )}
+      <NewYearBanner />
       <Navbar />
       <NoticeTicker />
       <main className="relative z-10 flex-1">{children}</main>
