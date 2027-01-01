@@ -178,6 +178,23 @@ export function AdminDailyTestPage() {
     } catch {}
   };
 
+  const shareQuiz = async (test: DailyTestConfig) => {
+    const url = `${window.location.origin}/daily-test?test=${encodeURIComponent(test.id)}`;
+    const text = `📝 ${test.title}\n${test.description || ""}\n🔑 6-Digit Test PIN: ${test.testCode}\n👉 Join Test: ${url}`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: test.title, text, url });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      notify(`Quiz link & PIN for "${test.title}" copied to clipboard!`, "success");
+    } catch {}
+  };
+
   const handlePublish = (publishNow: boolean) => {
     const cleanPin = testCode.replace(/\D/g, "").slice(0, 6);
     if (cleanPin.length !== 6) {
@@ -570,7 +587,14 @@ export function AdminDailyTestPage() {
                   </div>
                 </div>
 
-                <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+                <div className="flex flex-wrap items-center justify-end gap-2 pt-3 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => shareQuiz(t)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-3.5 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-[#22D3EE]/20"
+                  >
+                    <Share2 className="h-3.5 w-3.5" /> Share Quiz
+                  </button>
                   <button
                     type="button"
                     onClick={() => loadTestForEdit(t)}
