@@ -20,14 +20,20 @@ const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/GRDEJj4B7hQGLf1O50sRwk";
 const TEST_PROGRESS_KEY = "neotech_daily_test_progress_v1";
 
 export function DailyTestPage() {
-  const { user, dailyTestConfig, dailyTestScores, submitDailyTestScore, notify } = useApp();
+  const { user, seekerPreferencesMap, dailyTestConfig, dailyTestScores, submitDailyTestScore, notify } = useApp();
+
+  const profileName =
+    user?.preferences?.fullName ||
+    (user?.id ? seekerPreferencesMap[user.id]?.fullName : undefined) ||
+    user?.name ||
+    "";
 
   const [pinInput, setPinInput] = useState("");
-  const [studentName, setStudentName] = useState(user?.name || "");
+  const [studentName, setStudentName] = useState(profileName);
   const [studentEmail, setStudentEmail] = useState(user?.email || "");
   const [pinError, setPinError] = useState("");
 
-  const [stage, setStage] = useState<"gate" | "testing" | "result">("gate");
+  const [stage, setStage] = useState<"gate" | "instructions" | "testing" | "result">("gate");
   const [currentIdx, setCurrentIdx] = useState(0);
   const [answers, setAnswers] = useState<Record<string, number>>({});
   const [elapsedSec, setElapsedSec] = useState(0);
@@ -37,9 +43,30 @@ export function DailyTestPage() {
   const [lastResult, setLastResult] = useState<DailyTestScore | null>(null);
 
   useEffect(() => {
-    if (user?.name && !studentName) setStudentName(user.name);
+    if (profileName && !studentName) setStudentName(profileName);
     if (user?.email && !studentEmail) setStudentEmail(user.email);
-  }, [user?.name, user?.email, studentName, studentEmail]);
+  }, [profileName, user?.email, studentName, studentEmail]);
+
+  // Hide Navbar & banners completely during active exam
+  useEffect(() => {
+    if (stage === "testing") {
+      document.body.classList.add("exam-active");
+    } else {
+      document.body.classList.remove("exam-active");
+    }
+    return () => {
+      document.body.classList.remove("exam-active");
+    };
+  }, [stage]);
+
+  const existingAttempt = dailyTestConfig
+    ? dailyTestScores.find(
+        (s) =>
+          s.testCode === dailyTestConfig.testCode &&
+          ((user?.id && s.userId === user.id) ||
+            (user?.email && s.userEmail.toLowerCase() === user.email.toLowerCase()))
+      )
+    : undefined;
 
   const questions = (dailyTestConfig?.questions ?? []).slice(0, 10);
   const isLive = Boolean(dailyTestConfig?.published && questions.length > 0);
@@ -70,7 +97,8 @@ export function DailyTestPage() {
     const result = submitDailyTestScore({
       userId: user?.id,
       userName: studentName.trim() || "Student",
-      userEmail: studentEmail.trim().toLowerCase(),
+      userEmail: (user?.email || studentEmail).trim().toLowerCase(),
+      testTitle: dailyTestConfig.title || "Daily Career Test",
       score,
       correctCount,
       wrongCount,
@@ -183,12 +211,16 @@ export function DailyTestPage() {
     }
   };
 
-  const handleStartTest = async (e: React.FormEvent) => {
+  const handleVerifyPin = (e: React.FormEvent) => {
     e.preventDefault();
     setPinError("");
 
     if (!isLive || !dailyTestConfig) {
       setPinError("Today's Daily Test is not published yet. Check back soon!");
+      return;
+    }
+    if (existingAttempt) {
+      setPinError("You have already completed this test. Only 1 attempt is allowed per account.");
       return;
     }
     if (studentName.trim().length < 2) {
@@ -204,6 +236,11 @@ export function DailyTestPage() {
       return;
     }
 
+    setStage("instructions");
+  };
+
+  const confirmAndStartExam = async () => {
+    if (!dailyTestConfig) return;
     // Restore auto-saved answers if resuming the same test PIN
     let restoredAnswers: Record<string, number> = {};
     let restoredIdx = 0;
@@ -290,10 +327,37 @@ export function DailyTestPage() {
               </a>
             </div>
 
-            <form onSubmit={handleStartTest} className="mt-6 space-y-4">
+            {existingAttempt ? (
+              <div className="mt-6 rounded-2xl border border-emerald-400/40 bg-emerald-500/12 p-5 space-y-2">
+                <div className="flex items-center gap-2 text-sm font-bold text-emerald-200">
+                  <CheckCircle2 className="h-4 w-4" /> Already Attempted (1 Attempt per Account)
+                </div>
+                <p className="text-xs text-slate-300">
+                  You already completed <strong>{existingAttempt.testTitle || dailyTestConfig?.title}</strong> as{" "}
+                  <strong>{existingAttempt.userName}</strong>.
+                </p>
+                <div className="pt-2 flex flex-wrap gap-3 text-xs font-semibold">
+                  <span className="text-[#22D3EE]">
+                    Score: {existingAttempt.score}/{existingAttempt.total}
+                  </span>
+                  <span className="text-emerald-300">
+                    Correct: {existingAttempt.correctCount ?? 0}
+                  </span>
+                  <span className="text-rose-300">
+                    Wrong: {existingAttempt.wrongCount ?? 0}
+                  </span>
+                  <span className="text-purple-200">
+                    Time: {existingAttempt.timeTakenSec}s
+                  </span>
+                </div>
+              </div>
+            ) : (
+            <form onSubmit={handleVerifyPin} className="mt-6 space-y-4">
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Full Name *</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                    Full Name (Editable) *
+                  </label>
                   <input
                     required
                     type="text"
@@ -304,14 +368,17 @@ export function DailyTestPage() {
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-medium text-slate-300 mb-1">Email (@gmail.com) *</label>
+                  <label className="block text-xs font-medium text-slate-300 mb-1">
+                    Account Email (1 Attempt) *
+                  </label>
                   <input
                     required
+                    readOnly={Boolean(user?.email)}
                     type="email"
                     value={studentEmail}
                     onChange={(e) => setStudentEmail(e.target.value)}
                     placeholder="yourname@gmail.com"
-                    className="w-full rounded-xl border border-white/12 bg-[#080B16]/85 px-3.5 py-2.5 text-sm text-white focus:border-[#22D3EE]/60 focus:outline-none"
+                    className="w-full rounded-xl border border-white/12 bg-[#080B16]/60 px-3.5 py-2.5 text-sm text-slate-300 focus:border-[#22D3EE]/60 focus:outline-none"
                   />
                 </div>
               </div>
@@ -344,9 +411,10 @@ export function DailyTestPage() {
                 className="gradient-bg neon-glow-purple inline-flex w-full items-center justify-center gap-2 rounded-full py-3 text-sm font-semibold text-white disabled:opacity-50"
               >
                 <Lock className="h-4 w-4" />
-                {isLive ? `Start Daily Test (${questions.length} MCQs)` : "Waiting for Admin to Publish Test"}
+                {isLive ? `Continue to Instructions (${questions.length} MCQs)` : "Waiting for Admin to Publish Test"}
               </button>
             </form>
+            )}
           </div>
 
           {/* Right: Live Leaderboard */}
@@ -412,6 +480,47 @@ export function DailyTestPage() {
                 ))}
               </div>
             )}
+          </div>
+        </div>
+      )}
+
+      {/* Exam Instructions & Full Screen Confirmation */}
+      {stage === "instructions" && (
+        <div className="mx-auto max-w-2xl glass rounded-3xl p-6 sm:p-8 border border-[#22D3EE]/35 space-y-5">
+          <div className="flex items-center gap-2.5">
+            <Maximize2 className="h-6 w-6 text-[#22D3EE]" />
+            <div>
+              <h2 className="text-2xl font-extrabold text-white">Exam Instructions &amp; Full Screen</h2>
+              <p className="text-xs text-slate-400">
+                Candidate: <strong className="text-white">{studentName}</strong> ({studentEmail})
+              </p>
+            </div>
+          </div>
+
+          <ul className="space-y-2.5 text-sm text-slate-200 rounded-2xl border border-white/10 bg-white/[0.03] p-5">
+            <li>• Total Questions: <strong>{questions.length} MCQs</strong> (shown 1 by 1).</li>
+            <li>• Marking Scheme: <strong className="text-emerald-300">+1 mark</strong> for each right answer, <strong className="text-rose-300">-1 mark</strong> for each wrong answer, <strong>0</strong> if skipped.</li>
+            <li>• Only <strong>1 attempt</strong> is allowed per account for this test code.</li>
+            <li>• The navigation bar will be hidden and <strong>Full Screen</strong> mode will activate when you click OK.</li>
+            <li>• Copy, paste, right-click, and tab switching are blocked/monitored.</li>
+            <li>• Leaderboard ranks by highest score and <strong>least time taken</strong>.</li>
+          </ul>
+
+          <div className="flex flex-wrap items-center justify-end gap-3 pt-2">
+            <button
+              type="button"
+              onClick={() => setStage("gate")}
+              className="rounded-full border border-white/15 bg-white/5 px-5 py-2.5 text-sm font-semibold text-slate-300 hover:bg-white/10"
+            >
+              Back &amp; Edit Name
+            </button>
+            <button
+              type="button"
+              onClick={confirmAndStartExam}
+              className="gradient-bg neon-glow-purple inline-flex items-center gap-2 rounded-full px-7 py-3 text-sm font-bold text-white hover:opacity-95"
+            >
+              <Maximize2 className="h-4 w-4" /> OK, Enter Full Screen &amp; Start Exam
+            </button>
           </div>
         </div>
       )}

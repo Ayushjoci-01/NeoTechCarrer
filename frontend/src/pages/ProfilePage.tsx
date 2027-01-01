@@ -2,6 +2,7 @@ import React, { useState } from "react";
 import { Link, useNavigate } from "react-router-dom";
 import {
   AlertTriangle,
+  Award,
   Briefcase,
   CheckCircle2,
   DollarSign,
@@ -22,9 +23,15 @@ import { normalizeExternalUrl } from "../lib/url";
 
 export function ProfilePage() {
   const navigate = useNavigate();
-  const { user, seekerPreferencesMap, appliedJobIds, savedJobIds, deleteAccount, notify } = useApp();
+  const { user, seekerPreferencesMap, appliedJobIds, savedJobIds, dailyTestScores, deleteAccount, notify } = useApp();
   const [confirmDelete, setConfirmDelete] = useState(false);
   const [deleting, setDeleting] = useState(false);
+
+  const myTestScores = dailyTestScores.filter(
+    (s) =>
+      (user?.id && s.userId === user.id) ||
+      (user?.email && s.userEmail.toLowerCase() === user.email.toLowerCase())
+  );
 
   const handleDeleteAccount = async () => {
     setDeleting(true);
@@ -283,6 +290,56 @@ export function ProfilePage() {
           </div>
         </div>
       )}
+
+      {/* Daily Test Scores & Details */}
+      <div className="mt-8 glass rounded-3xl p-6 sm:p-7 border border-[#22D3EE]/20">
+        <div className="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div className="flex items-center gap-2">
+            <Award className="h-5 w-5 text-[#22D3EE]" />
+            <h2 className="text-lg font-bold">Daily Test Scores &amp; Details</h2>
+          </div>
+          <Link
+            to="/daily-test"
+            className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-4 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-[#22D3EE]/20"
+          >
+            Open Daily Test
+          </Link>
+        </div>
+
+        {myTestScores.length === 0 ? (
+          <p className="text-sm text-slate-400">
+            You haven’t attempted any Daily Test yet. Join via the Daily Test tab!
+          </p>
+        ) : (
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+            {myTestScores.map((t) => (
+              <div
+                key={t.id}
+                className="rounded-2xl border border-white/10 bg-white/[0.03] p-4 space-y-2"
+              >
+                <div className="flex items-start justify-between gap-2">
+                  <div>
+                    <div className="text-sm font-bold text-white">
+                      {t.testTitle || "Daily Career Test"}
+                    </div>
+                    <div className="text-[11px] text-slate-400">
+                      PIN: {t.testCode} · {new Date(t.submittedAt).toLocaleString()}
+                    </div>
+                  </div>
+                  <span className="rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/15 px-2.5 py-0.5 text-xs font-extrabold text-cyan-200">
+                    {t.score}/{t.total}
+                  </span>
+                </div>
+                <div className="flex flex-wrap gap-3 text-xs pt-1 border-t border-white/8">
+                  <span className="text-emerald-300 font-semibold">Correct (+1): {t.correctCount ?? 0}</span>
+                  <span className="text-rose-300 font-semibold">Wrong (-1): {t.wrongCount ?? 0}</span>
+                  <span className="text-purple-200">Time: {t.timeTakenSec}s</span>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
 
       {/* Delete Account Section */}
       <div className="mt-8 rounded-3xl border border-rose-500/30 bg-rose-950/20 p-6 sm:p-7 backdrop-blur-xl">

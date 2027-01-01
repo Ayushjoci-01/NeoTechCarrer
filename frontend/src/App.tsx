@@ -197,7 +197,7 @@ function AnimatedRoutes() {
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/news" element={<IndustryNewsPage />} />
-          <Route path="/daily-test" element={<DailyTestPage />} />
+          <Route path="/daily-test" element={<AuthRoute><DailyTestPage /></AuthRoute>} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     </Suspense>

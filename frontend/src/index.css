@@ -124,6 +124,14 @@
   animation-play-state: paused;
 }
 
+/* Hide Navbar, Banners & Footer during active Daily Test exam */
+body.exam-active header,
+body.exam-active footer,
+body.exam-active [aria-label="Live Notice Board"],
+body.exam-active [aria-label="Happy New Year 2027"] {
+  display: none !important;
+}
+
 /* Light Mode Theme Overrides */
 html.light,
 html.light body {

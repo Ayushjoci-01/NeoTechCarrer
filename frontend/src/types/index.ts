@@ -179,6 +179,7 @@ export interface DailyTestScore {
   userId?: string;
   userName: string;
   userEmail: string;
+  testTitle?: string;
   score: number;
   correctCount?: number;
   wrongCount?: number;
