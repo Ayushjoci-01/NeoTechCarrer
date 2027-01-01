@@ -341,6 +341,24 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
         setState((prev) => ({ ...prev, dailyTests: tests }));
       },
+      (err) => {
+        console.error("[Firestore dailyTests listener error]", err);
+      }
+    );
+
+    // Backwards-compatible fallback listener for legacy dailyTest/current doc
+    const unsubLegacy = onSnapshot(
+      doc(db, "dailyTest", "current"),
+      (snap) => {
+        if (!snap.exists()) return;
+        const legacy = { id: snap.id, ...(snap.data() as Omit<DailyTestConfig, "id">) };
+        setState((prev) => {
+          if (prev.dailyTests.some((t) => t.id === legacy.id || t.testCode === legacy.testCode)) {
+            return prev;
+          }
+          return { ...prev, dailyTests: [legacy, ...prev.dailyTests] };
+        });
+      },
       () => {}
     );
 
@@ -360,11 +378,14 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           });
         setState((prev) => ({ ...prev, dailyTestScores: scores }));
       },
-      () => {}
+      (err) => {
+        console.error("[Firestore dailyTestScores listener error]", err);
+      }
     );
 
     return () => {
       unsubTests();
+      unsubLegacy();
       unsubScores();
     };
   }, []);
@@ -1203,6 +1224,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           console.error("[Firestore saveDailyTest error]", err);
           notify("Saved locally, but Firestore sync failed. Check Firestore Rules.", "error");
         });
+        if (config.published) {
+          setDoc(doc(db, "dailyTest", "current"), config).catch(() => {});
+        }
       }
       notify(
         config.published
