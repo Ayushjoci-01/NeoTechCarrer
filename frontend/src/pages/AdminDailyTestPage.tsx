@@ -5,6 +5,7 @@ import {
   Copy,
   ExternalLink,
   KeyRound,
+  Pencil,
   Plus,
   RefreshCw,
   Send,
@@ -14,14 +15,16 @@ import {
 } from "lucide-react";
 import { AdminNavTabs } from "../components/AdminNavTabs";
 import { useApp } from "../context/AppContext";
-import type { DailyTestQuestion } from "../types";
+import type { DailyTestConfig, DailyTestQuestion } from "../types";
 
 const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/GRDEJj4B7hQGLf1O50sRwk";
-const ADMIN_TEST_DRAFT_KEY = "neotech_admin_daily_test_draft_v1";
+const ADMIN_TEST_DRAFT_KEY = "neotech_admin_daily_test_draft_v2";
 const MAX_DAILY_QUESTIONS = 10;
 
 interface AdminTestDraft {
+  editingId: string | null;
   title: string;
+  description: string;
   testCode: string;
   questions: DailyTestQuestion[];
 }
@@ -40,21 +43,42 @@ function emptyQuestion(): DailyTestQuestion {
 }
 
 export function AdminDailyTestPage() {
-  const { dailyTestConfig, dailyTestScores, saveDailyTest, clearDailyTestScores, notify } = useApp();
+  const {
+    dailyTests,
+    dailyTestScores,
+    saveDailyTest,
+    deleteDailyTest,
+    clearDailyTestScores,
+    notify,
+  } = useApp();
 
+  const [editingId, setEditingId] = useState<string | null>(() => {
+    try {
+      const raw = localStorage.getItem(ADMIN_TEST_DRAFT_KEY);
+      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).editingId ?? null;
+    } catch {}
+    return null;
+  });
   const [title, setTitle] = useState(() => {
     try {
       const raw = localStorage.getItem(ADMIN_TEST_DRAFT_KEY);
-      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).title || dailyTestConfig?.title || "Daily Aptitude & Tech Challenge";
+      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).title || "";
     } catch {}
-    return dailyTestConfig?.title || "Daily Aptitude & Tech Challenge";
+    return "Daily Aptitude & Tech Challenge";
+  });
+  const [description, setDescription] = useState(() => {
+    try {
+      const raw = localStorage.getItem(ADMIN_TEST_DRAFT_KEY);
+      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).description || "";
+    } catch {}
+    return "10 curated MCQs (+1 correct, -1 wrong). Join the WhatsApp group for today's 6-digit PIN.";
   });
   const [testCode, setTestCode] = useState(() => {
     try {
       const raw = localStorage.getItem(ADMIN_TEST_DRAFT_KEY);
-      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).testCode || dailyTestConfig?.testCode || generateSixDigitPin();
+      if (raw) return (JSON.parse(raw) as Partial<AdminTestDraft>).testCode || generateSixDigitPin();
     } catch {}
-    return dailyTestConfig?.testCode || generateSixDigitPin();
+    return generateSixDigitPin();
   });
   const [questions, setQuestions] = useState<DailyTestQuestion[]>(() => {
     try {
@@ -64,43 +88,50 @@ export function AdminDailyTestPage() {
         if (parsed.questions?.length) return parsed.questions;
       }
     } catch {}
-    return dailyTestConfig?.questions?.length ? dailyTestConfig.questions : [emptyQuestion()];
+    return [emptyQuestion()];
   });
   const [activeQIdx, setActiveQIdx] = useState(0);
-  const [published, setPublished] = useState<boolean>(dailyTestConfig?.published ?? false);
   const [copiedPin, setCopiedPin] = useState(false);
   const [draftSavedAt, setDraftSavedAt] = useState("");
 
-  useEffect(() => {
-    if (!dailyTestConfig) return;
-    setPublished(Boolean(dailyTestConfig.published));
-    try {
-      if (localStorage.getItem(ADMIN_TEST_DRAFT_KEY)) return;
-    } catch {}
-    setTitle(dailyTestConfig.title || "Daily Aptitude & Tech Challenge");
-    setTestCode(dailyTestConfig.testCode || generateSixDigitPin());
-    setQuestions(dailyTestConfig.questions?.length ? dailyTestConfig.questions : [emptyQuestion()]);
-  }, [dailyTestConfig]);
-
-  // Auto-save admin Daily Test draft whenever title, PIN, or questions change
+  // Auto-save draft whenever title, description, PIN, or questions change
   useEffect(() => {
     try {
-      const draft: AdminTestDraft = { title, testCode, questions };
+      const draft: AdminTestDraft = { editingId, title, description, testCode, questions };
       localStorage.setItem(ADMIN_TEST_DRAFT_KEY, JSON.stringify(draft));
       setDraftSavedAt(new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" }));
     } catch {
       // ignore storage errors
     }
-  }, [title, testCode, questions]);
+  }, [editingId, title, description, testCode, questions]);
+
+  const startNewTest = () => {
+    setEditingId(null);
+    setTitle("");
+    setDescription("");
+    setTestCode(generateSixDigitPin());
+    setQuestions([emptyQuestion()]);
+    setActiveQIdx(0);
+    notify("Started a new test draft", "info");
+  };
+
+  const loadTestForEdit = (test: DailyTestConfig) => {
+    setEditingId(test.id);
+    setTitle(test.title);
+    setDescription(test.description || "");
+    setTestCode(test.testCode);
+    setQuestions(test.questions?.length ? test.questions : [emptyQuestion()]);
+    setActiveQIdx(0);
+    window.scrollTo({ top: 0, behavior: "smooth" });
+    notify(`Editing "${test.title}"`, "info");
+  };
 
   const handleCopyPin = async () => {
     try {
       await navigator.clipboard.writeText(testCode);
       setCopiedPin(true);
       window.setTimeout(() => setCopiedPin(false), 2000);
-    } catch {
-      // ignore clipboard errors
-    }
+    } catch {}
   };
 
   const updateQuestionText = (idx: number, value: string) => {
@@ -144,15 +175,17 @@ export function AdminDailyTestPage() {
     try {
       await navigator.clipboard.writeText(text);
       notify(`Question ${idx + 1} copied to clipboard!`, "success");
-    } catch {
-      // ignore clipboard errors
-    }
+    } catch {}
   };
 
   const handlePublish = (publishNow: boolean) => {
     const cleanPin = testCode.replace(/\D/g, "").slice(0, 6);
     if (cleanPin.length !== 6) {
       notify("Test Code must be an exact 6-digit PIN.", "error");
+      return;
+    }
+    if (!title.trim()) {
+      notify("Please enter a Test Title.", "error");
       return;
     }
 
@@ -171,18 +204,32 @@ export function AdminDailyTestPage() {
       return;
     }
 
-    setTestCode(cleanPin);
-    setPublished(publishNow);
-    try {
-      localStorage.removeItem(ADMIN_TEST_DRAFT_KEY);
-    } catch {}
+    const id = editingId || `test-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+    const existing = dailyTests.find((t) => t.id === id);
+    const nowIso = new Date().toISOString();
+
     saveDailyTest({
-      title: title.trim() || "Daily Aptitude & Tech Challenge",
+      id,
+      title: title.trim(),
+      description:
+        description.trim() ||
+        `${validQuestions.length} MCQs (+1 correct, -1 wrong). Enter the 6-digit PIN to start.`,
       testCode: cleanPin,
       questions: validQuestions,
       published: publishNow,
-      updatedAt: new Date().toISOString(),
+      createdAt: existing?.createdAt || nowIso,
+      updatedAt: nowIso,
     });
+
+    try {
+      localStorage.removeItem(ADMIN_TEST_DRAFT_KEY);
+    } catch {}
+    setEditingId(null);
+    setTitle("");
+    setDescription("");
+    setTestCode(generateSixDigitPin());
+    setQuestions([emptyQuestion()]);
+    setActiveQIdx(0);
   };
 
   return (
@@ -192,45 +239,50 @@ export function AdminDailyTestPage() {
           <span className="inline-flex items-center gap-1.5 rounded-full bg-[#EC4899]/15 border border-[#EC4899]/35 px-3 py-1 text-xs font-semibold text-pink-200 mb-2">
             Admin Panel
           </span>
-          <h1 className="text-3xl font-extrabold tracking-tight">Daily Test &amp; 6-Digit PIN</h1>
+          <h1 className="text-3xl font-extrabold tracking-tight">Manage Daily Tests</h1>
           <p className="text-sm text-slate-400 mt-1">
-            Generate a new 6-digit test code daily, write 4-option MCQ questions, publish, and track the leaderboard.
+            Create multiple tests with Title, Description, 6-digit PIN, and up to 10 MCQs. Edit or delete anytime.
           </p>
         </div>
 
-        <a
-          href={WHATSAPP_GROUP_URL}
-          target="_blank"
-          rel="noopener noreferrer"
-          className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-5 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition shrink-0"
-        >
-          Share PIN in WhatsApp Group <ExternalLink className="h-3.5 w-3.5" />
-        </a>
+        <div className="flex flex-wrap gap-2">
+          <button
+            type="button"
+            onClick={startNewTest}
+            className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/5 px-4 py-2.5 text-xs font-semibold text-white hover:bg-white/10 transition"
+          >
+            <Plus className="h-3.5 w-3.5 text-[#22D3EE]" /> New Test
+          </button>
+          <a
+            href={WHATSAPP_GROUP_URL}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center gap-1.5 rounded-full border border-emerald-400/45 bg-emerald-500/15 px-5 py-2.5 text-xs font-semibold text-emerald-200 hover:bg-emerald-500/25 transition shrink-0"
+          >
+            Share PIN in WhatsApp Group <ExternalLink className="h-3.5 w-3.5" />
+          </a>
+        </div>
       </div>
 
       <AdminNavTabs />
 
-      {/* Daily PIN & Test Title Card */}
+      {/* Create / Edit Test Card */}
       <div className="glass rounded-3xl p-6 mb-7 border border-[#22D3EE]/25 space-y-5">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex items-center gap-2 text-sm font-bold text-white">
             <KeyRound className="h-4 w-4 text-[#22D3EE]" />
-            Daily Test Code (6-Digit PIN)
+            {editingId ? "Edit Existing Test" : "Create New Daily Test"}
           </div>
-          <span
-            className={`rounded-full px-3 py-1 text-xs font-semibold border ${
-              published
-                ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-200"
-                : "border-amber-400/45 bg-amber-500/15 text-amber-200"
-            }`}
-          >
-            {published ? "Published Live" : "Draft (Not Live)"}
-          </span>
+          {draftSavedAt && (
+            <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
+              <Check className="h-3 w-3" /> Auto-saved {draftSavedAt}
+            </span>
+          )}
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-medium text-slate-300 mb-1.5">Test Title</label>
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">Test Title *</label>
             <input
               type="text"
               value={title}
@@ -242,7 +294,7 @@ export function AdminDailyTestPage() {
 
           <div>
             <label className="block text-xs font-medium text-slate-300 mb-1.5">
-              6-Digit PIN (Change Daily)
+              6-Digit PIN (Change Daily) *
             </label>
             <div className="flex flex-wrap items-center gap-2">
               <input
@@ -271,11 +323,24 @@ export function AdminDailyTestPage() {
               </button>
             </div>
           </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-xs font-medium text-slate-300 mb-1.5">
+              Test Description (Visible to students before entering PIN) *
+            </label>
+            <textarea
+              rows={2}
+              value={description}
+              onChange={(e) => setDescription(e.target.value)}
+              placeholder="Describe topics, syllabus, or instructions shown on the test card..."
+              className="w-full rounded-xl border border-white/12 bg-[#080B16]/85 px-4 py-2.5 text-sm text-white focus:border-[#22D3EE]/60 focus:outline-none resize-none"
+            />
+          </div>
         </div>
       </div>
 
-      {/* MCQ Questions Builder (1 by 1 with Auto-Save & Share) */}
-      <div className="space-y-4 mb-7">
+      {/* MCQ Questions Builder (1 by 1) */}
+      <div className="space-y-4 mb-8">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div className="flex flex-wrap items-center gap-2.5">
             <h2 className="text-xl font-bold">
@@ -284,20 +349,12 @@ export function AdminDailyTestPage() {
             <span className="rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-2.5 py-0.5 text-[11px] font-semibold text-purple-200">
               +1 Correct · -1 Wrong
             </span>
-            {draftSavedAt && (
-              <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/15 px-2.5 py-0.5 text-[11px] font-semibold text-emerald-200">
-                <Check className="h-3 w-3" /> Auto-saved {draftSavedAt}
-              </span>
-            )}
           </div>
           <button
             type="button"
             disabled={questions.length >= MAX_DAILY_QUESTIONS}
             onClick={() => {
-              if (questions.length >= MAX_DAILY_QUESTIONS) {
-                notify(`Maximum ${MAX_DAILY_QUESTIONS} questions allowed in Daily Test.`, "info");
-                return;
-              }
+              if (questions.length >= MAX_DAILY_QUESTIONS) return;
               const nextIdx = questions.length;
               setQuestions((prev) => [...prev, emptyQuestion()]);
               setActiveQIdx(nextIdx);
@@ -308,7 +365,6 @@ export function AdminDailyTestPage() {
           </button>
         </div>
 
-        {/* 1-by-1 Question Stepper Pills */}
         <div className="flex flex-wrap gap-1.5">
           {questions.map((q, idx) => (
             <button
@@ -401,9 +457,7 @@ export function AdminDailyTestPage() {
               </div>
 
               <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/8 p-3 flex flex-wrap items-center justify-between gap-3">
-                <span className="text-xs font-bold text-emerald-200">
-                  Select Correct Answer:
-                </span>
+                <span className="text-xs font-bold text-emerald-200">Select Correct Answer:</span>
                 <div className="flex flex-wrap items-center gap-2">
                   {([0, 1, 2, 3] as const).map((optIdx) => {
                     const active = q.correctIndex === optIdx;
@@ -475,9 +529,67 @@ export function AdminDailyTestPage() {
             onClick={() => handlePublish(true)}
             className="gradient-bg neon-glow-purple inline-flex items-center gap-2 rounded-full px-7 py-2.5 text-sm font-semibold text-white hover:opacity-95 transition"
           >
-            <Send className="h-4 w-4" /> Publish Daily Test
+            <Send className="h-4 w-4" /> {editingId ? "Update & Publish Test" : "Publish Test"}
           </button>
         </div>
+      </div>
+
+      {/* Created Tests List (Edit / Delete) */}
+      <div className="mb-8">
+        <h2 className="text-xl font-bold mb-4">All Created Tests ({dailyTests.length})</h2>
+        {dailyTests.length === 0 ? (
+          <div className="glass rounded-2xl p-6 text-sm text-slate-400">
+            No tests created yet. Fill in the form above and click Publish Test.
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            {dailyTests.map((t) => (
+              <div
+                key={t.id}
+                className="glass rounded-2xl p-5 border border-white/10 flex flex-col justify-between gap-3"
+              >
+                <div>
+                  <div className="flex items-start justify-between gap-2">
+                    <div>
+                      <h3 className="text-base font-bold text-white">{t.title}</h3>
+                      <p className="text-xs text-slate-300 mt-1 line-clamp-2">{t.description}</p>
+                    </div>
+                    <span
+                      className={`shrink-0 rounded-full px-2.5 py-0.5 text-[10px] font-bold border ${
+                        t.published
+                          ? "border-emerald-400/45 bg-emerald-500/15 text-emerald-200"
+                          : "border-amber-400/45 bg-amber-500/15 text-amber-200"
+                      }`}
+                    >
+                      {t.published ? "Live" : "Draft"}
+                    </span>
+                  </div>
+                  <div className="mt-3 flex flex-wrap gap-3 text-xs text-slate-400">
+                    <span className="text-cyan-200 font-semibold">PIN: {t.testCode}</span>
+                    <span>· {t.questions?.length ?? 0} MCQs</span>
+                  </div>
+                </div>
+
+                <div className="flex items-center justify-end gap-2 pt-3 border-t border-white/10">
+                  <button
+                    type="button"
+                    onClick={() => loadTestForEdit(t)}
+                    className="inline-flex items-center gap-1 rounded-full border border-[#8B5CF6]/40 bg-[#8B5CF6]/15 px-3.5 py-1.5 text-xs font-semibold text-purple-200 hover:bg-[#8B5CF6]/25"
+                  >
+                    <Pencil className="h-3.5 w-3.5" /> Edit
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => deleteDailyTest(t.id)}
+                    className="inline-flex items-center gap-1 rounded-full border border-rose-400/30 bg-rose-500/10 px-3.5 py-1.5 text-xs text-rose-300 hover:bg-rose-500/20"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" /> Delete
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+        )}
       </div>
 
       {/* Live Leaderboard */}
@@ -507,6 +619,7 @@ export function AdminDailyTestPage() {
                 <tr className="border-b border-white/10 text-xs uppercase text-slate-400">
                   <th className="py-2.5 pr-3">Rank</th>
                   <th className="py-2.5 pr-3">Student</th>
+                  <th className="py-2.5 pr-3">Test</th>
                   <th className="py-2.5 pr-3">Score</th>
                   <th className="py-2.5 pr-3">Time</th>
                   <th className="py-2.5 pr-3">Tab Alerts</th>
@@ -520,6 +633,9 @@ export function AdminDailyTestPage() {
                     <td className="py-3 pr-3">
                       <div className="font-semibold text-white">{entry.userName}</div>
                       <div className="text-xs text-slate-400">{entry.userEmail}</div>
+                    </td>
+                    <td className="py-3 pr-3 text-xs text-slate-300">
+                      {entry.testTitle || "Daily Test"}
                     </td>
                     <td className="py-3 pr-3 font-bold text-cyan-200">
                       <span className="inline-flex items-center gap-1">

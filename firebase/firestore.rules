@@ -31,8 +31,14 @@ service cloud.firestore {
         && request.auth.token.email == 'joshiayushjoshi12@gmail.com';
     }
 
-    // Daily Test config & scores (public read; admin writes test; anyone can submit score)
+    // Daily Tests & scores (public read; admin writes tests; anyone can submit score)
     match /dailyTest/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'joshiayushjoshi12@gmail.com';
+    }
+
+    match /dailyTests/{testId} {
       allow read: if true;
       allow create, update, delete: if request.auth != null
         && request.auth.token.email == 'joshiayushjoshi12@gmail.com';

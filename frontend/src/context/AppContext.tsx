@@ -74,7 +74,7 @@ interface PersistedState {
   feedbacks: UserFeedback[];
   contactMessages: ContactMessage[];
   feedbackPromptDismissed: boolean;
-  dailyTestConfig: DailyTestConfig | null;
+  dailyTests: DailyTestConfig[];
   dailyTestScores: DailyTestScore[];
 }
 
@@ -102,7 +102,7 @@ function loadState(): PersistedState {
         feedbacks: parsed.feedbacks ?? [],
         contactMessages: parsed.contactMessages ?? [],
         feedbackPromptDismissed: Boolean(parsed.feedbackPromptDismissed),
-        dailyTestConfig: parsed.dailyTestConfig ?? null,
+        dailyTests: parsed.dailyTests ?? [],
         dailyTestScores: parsed.dailyTestScores ?? [],
       };
     }
@@ -125,7 +125,7 @@ function loadState(): PersistedState {
     feedbacks: [],
     contactMessages: [],
     feedbackPromptDismissed: false,
-    dailyTestConfig: null,
+    dailyTests: [],
     dailyTestScores: [],
   };
 }
@@ -171,6 +171,7 @@ interface AppContextValue extends PersistedState {
   submitContactMessage: (name: string, email: string, message: string) => void;
   deleteContactMessage: (messageId: string) => void;
   saveDailyTest: (config: DailyTestConfig) => void;
+  deleteDailyTest: (testId: string) => void;
   submitDailyTestScore: (entry: Omit<DailyTestScore, "id" | "submittedAt">) => DailyTestScore;
   clearDailyTestScores: () => void;
 }
@@ -329,14 +330,16 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     return () => unsub();
   }, []);
 
-  // Real-time Firestore listener for Daily Test config & leaderboard scores
+  // Real-time Firestore listener for Daily Tests & leaderboard scores
   useEffect(() => {
-    const unsubTest = onSnapshot(
-      doc(db, "dailyTest", "current"),
+    const unsubTests = onSnapshot(
+      collection(db, "dailyTests"),
       (snap) => {
-        if (!snap.exists()) return;
-        const data = snap.data() as DailyTestConfig;
-        setState((prev) => ({ ...prev, dailyTestConfig: data }));
+        if (snap.empty && snap.metadata.fromCache) return;
+        const tests = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<DailyTestConfig, "id">) }))
+          .sort((a, b) => (b.updatedAt || "").localeCompare(a.updatedAt || ""));
+        setState((prev) => ({ ...prev, dailyTests: tests }));
       },
       () => {}
     );
@@ -361,7 +364,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     );
 
     return () => {
-      unsubTest();
+      unsubTests();
       unsubScores();
     };
   }, []);
@@ -1187,19 +1190,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
 
   const saveDailyTest = useCallback(
     (config: DailyTestConfig) => {
-      setState((prev) => ({ ...prev, dailyTestConfig: config }));
+      setState((prev) => {
+        const exists = prev.dailyTests.some((t) => t.id === config.id);
+        const dailyTests = exists
+          ? prev.dailyTests.map((t) => (t.id === config.id ? config : t))
+          : [config, ...prev.dailyTests];
+        return { ...prev, dailyTests };
+      });
       if (auth.currentUser) {
-        setDoc(doc(db, "dailyTest", "current"), config).catch((err) => {
+        const { id: _ignore, ...data } = config;
+        setDoc(doc(db, "dailyTests", config.id), data).catch((err) => {
           console.error("[Firestore saveDailyTest error]", err);
           notify("Saved locally, but Firestore sync failed. Check Firestore Rules.", "error");
         });
       }
       notify(
         config.published
-          ? `Daily Test published! 6-Digit PIN: ${config.testCode}`
-          : "Daily Test saved as draft.",
+          ? `Test "${config.title}" published! 6-Digit PIN: ${config.testCode}`
+          : `Test "${config.title}" saved as draft.`,
         "success"
       );
+    },
+    [notify]
+  );
+
+  const deleteDailyTest = useCallback(
+    (testId: string) => {
+      setState((prev) => ({
+        ...prev,
+        dailyTests: prev.dailyTests.filter((t) => t.id !== testId),
+      }));
+      if (auth.currentUser) {
+        deleteDoc(doc(db, "dailyTests", testId)).catch(() => {});
+      }
+      notify("Daily test deleted");
     },
     [notify]
   );
@@ -1308,6 +1332,7 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         submitContactMessage,
         deleteContactMessage,
         saveDailyTest,
+        deleteDailyTest,
         submitDailyTestScore,
         clearDailyTestScores,
       }}

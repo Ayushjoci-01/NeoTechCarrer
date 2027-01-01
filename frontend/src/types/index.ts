@@ -167,10 +167,13 @@ export interface DailyTestQuestion {
 }
 
 export interface DailyTestConfig {
+  id: string;
   title: string;
+  description?: string;
   testCode: string; // 6-digit PIN
   questions: DailyTestQuestion[];
   published: boolean;
+  createdAt?: string;
   updatedAt: string;
 }
 
@@ -179,6 +182,7 @@ export interface DailyTestScore {
   userId?: string;
   userName: string;
   userEmail: string;
+  testId?: string;
   testTitle?: string;
   score: number;
   correctCount?: number;
