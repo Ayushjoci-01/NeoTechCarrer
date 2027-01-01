@@ -439,11 +439,23 @@ export function AdminDailyTestPage() {
                 </p>
                 <button
                   type="button"
-                  disabled={qIdx >= questions.length - 1}
-                  onClick={() => setActiveQIdx((i) => Math.min(questions.length - 1, i + 1))}
-                  className="rounded-full border border-white/15 bg-white/5 px-4 py-1.5 text-xs font-semibold text-slate-200 hover:bg-white/10 disabled:opacity-40"
+                  disabled={qIdx >= questions.length - 1 && questions.length >= MAX_DAILY_QUESTIONS}
+                  onClick={() => {
+                    if (qIdx < questions.length - 1) {
+                      setActiveQIdx(qIdx + 1);
+                    } else if (questions.length < MAX_DAILY_QUESTIONS) {
+                      const nextIdx = questions.length;
+                      setQuestions((prev) => [...prev, emptyQuestion()]);
+                      setActiveQIdx(nextIdx);
+                    }
+                  }}
+                  className="rounded-full border border-[#22D3EE]/35 bg-[#22D3EE]/12 px-4 py-1.5 text-xs font-semibold text-cyan-200 hover:bg-[#22D3EE]/20 disabled:opacity-40 transition"
                 >
-                  Next →
+                  {qIdx < questions.length - 1
+                    ? "Next →"
+                    : questions.length < MAX_DAILY_QUESTIONS
+                      ? `Next (Add Q${questions.length + 1}) →`
+                      : "Next →"}
                 </button>
               </div>
             </div>
