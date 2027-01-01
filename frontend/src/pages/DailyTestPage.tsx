@@ -2,19 +2,22 @@ import React, { useCallback, useEffect, useState } from "react";
 import {
   AlertTriangle,
   Award,
+  Check,
   CheckCircle2,
   Clock,
   ExternalLink,
   KeyRound,
   Lock,
   Maximize2,
+  Share2,
   ShieldAlert,
   Trophy,
 } from "lucide-react";
 import { useApp } from "../context/AppContext";
-import type { DailyTestScore } from "../types";
+import type { DailyTestQuestion, DailyTestScore } from "../types";
 
 const WHATSAPP_GROUP_URL = "https://chat.whatsapp.com/GRDEJj4B7hQGLf1O50sRwk";
+const TEST_PROGRESS_KEY = "neotech_daily_test_progress_v1";
 
 export function DailyTestPage() {
   const { user, dailyTestConfig, dailyTestScores, submitDailyTestScore, notify } = useApp();
@@ -38,23 +41,40 @@ export function DailyTestPage() {
     if (user?.email && !studentEmail) setStudentEmail(user.email);
   }, [user?.name, user?.email, studentName, studentEmail]);
 
-  const questions = dailyTestConfig?.questions ?? [];
+  const questions = (dailyTestConfig?.questions ?? []).slice(0, 10);
   const isLive = Boolean(dailyTestConfig?.published && questions.length > 0);
 
   const finishTest = useCallback(() => {
     if (!dailyTestConfig) return;
-    let correct = 0;
-    for (const q of dailyTestConfig.questions) {
-      if (answers[q.id] === q.correctIndex) correct++;
+    const activeQuestions = dailyTestConfig.questions.slice(0, 10);
+    let correctCount = 0;
+    let wrongCount = 0;
+    let unansweredCount = 0;
+
+    for (const q of activeQuestions) {
+      const chosen = answers[q.id];
+      if (chosen === undefined) {
+        unansweredCount++;
+      } else if (chosen === q.correctIndex) {
+        correctCount++;
+      } else {
+        wrongCount++;
+      }
     }
-    const total = dailyTestConfig.questions.length;
-    const percentage = total > 0 ? Math.round((correct / total) * 100) : 0;
+
+    const total = activeQuestions.length;
+    // +1 for each correct answer, -1 for each wrong answer, 0 for skipped
+    const score = correctCount - wrongCount;
+    const percentage = total > 0 ? Math.max(0, Math.round((score / total) * 100)) : 0;
 
     const result = submitDailyTestScore({
       userId: user?.id,
       userName: studentName.trim() || "Student",
       userEmail: studentEmail.trim().toLowerCase(),
-      score: correct,
+      score,
+      correctCount,
+      wrongCount,
+      unansweredCount,
       total,
       percentage,
       timeTakenSec: elapsedSec,
@@ -64,10 +84,29 @@ export function DailyTestPage() {
 
     setLastResult(result);
     setStage("result");
+    try {
+      localStorage.removeItem(TEST_PROGRESS_KEY);
+    } catch {}
     if (document.fullscreenElement) {
       document.exitFullscreen().catch(() => {});
     }
   }, [dailyTestConfig, answers, submitDailyTestScore, user?.id, studentName, studentEmail, elapsedSec, tabSwitches]);
+
+  // Auto-save student answers & progress during the test
+  useEffect(() => {
+    if (stage !== "testing" || !dailyTestConfig) return;
+    try {
+      localStorage.setItem(
+        TEST_PROGRESS_KEY,
+        JSON.stringify({
+          testCode: dailyTestConfig.testCode,
+          answers,
+          currentIdx,
+          elapsedSec,
+        })
+      );
+    } catch {}
+  }, [stage, dailyTestConfig, answers, currentIdx, elapsedSec]);
 
   // Timer during active test
   useEffect(() => {
@@ -165,14 +204,51 @@ export function DailyTestPage() {
       return;
     }
 
-    setAnswers({});
-    setCurrentIdx(0);
-    setElapsedSec(0);
+    // Restore auto-saved answers if resuming the same test PIN
+    let restoredAnswers: Record<string, number> = {};
+    let restoredIdx = 0;
+    let restoredSec = 0;
+    try {
+      const raw = localStorage.getItem(TEST_PROGRESS_KEY);
+      if (raw) {
+        const saved = JSON.parse(raw) as {
+          testCode?: string;
+          answers?: Record<string, number>;
+          currentIdx?: number;
+          elapsedSec?: number;
+        };
+        if (saved.testCode === dailyTestConfig.testCode) {
+          restoredAnswers = saved.answers || {};
+          restoredIdx = saved.currentIdx || 0;
+          restoredSec = saved.elapsedSec || 0;
+        }
+      }
+    } catch {}
+
+    setAnswers(restoredAnswers);
+    setCurrentIdx(Math.min(restoredIdx, Math.max(0, questions.length - 1)));
+    setElapsedSec(restoredSec);
     setTabSwitches(0);
     setCheatWarning("");
     await requestFullScreen();
     setStage("testing");
-    notify("Daily Test started in Full Screen mode. Good luck!", "info");
+    notify("Daily Test started in Full Screen mode. Answers auto-save!", "info");
+  };
+
+  const shareCurrentQuestion = async (q: DailyTestQuestion, idx: number) => {
+    const text = `Daily Test Q${idx + 1}: ${q.question}\nA) ${q.options[0]}\nB) ${q.options[1]}\nC) ${q.options[2]}\nD) ${q.options[3]}\n\nJoin Daily Test: ${window.location.origin}/daily-test`;
+    if (typeof navigator !== "undefined" && typeof navigator.share === "function") {
+      try {
+        await navigator.share({ title: `Daily Test Question ${idx + 1}`, text });
+        return;
+      } catch (err) {
+        if (err instanceof Error && err.name === "AbortError") return;
+      }
+    }
+    try {
+      await navigator.clipboard.writeText(text);
+      notify(`Question ${idx + 1} copied to share!`, "success");
+    } catch {}
   };
 
   const currentQuestion = questions[currentIdx];
@@ -191,7 +267,9 @@ export function DailyTestPage() {
               {dailyTestConfig?.title || "Daily Career Test"}
             </h1>
             <p className="mt-2 text-sm text-slate-300 leading-relaxed">
-              Enter today’s 6-digit Test Code to unlock the MCQ test. Copy-paste is disabled and Full Screen mode is enforced for fair ranking.
+              Enter today’s 6-digit Test Code to unlock the 10-question MCQ test.{" "}
+              <strong className="text-cyan-200">+1 mark</strong> for each right answer,{" "}
+              <strong className="text-rose-300">-1 mark</strong> for each wrong answer. Ranked by Score &amp; Fastest Time.
             </p>
 
             {/* WhatsApp Link for Test Code */}
@@ -324,7 +402,11 @@ export function DailyTestPage() {
                       <div className="text-sm font-extrabold text-[#22D3EE]">
                         {entry.score}/{entry.total}
                       </div>
-                      <div className="text-[11px] text-slate-400">{entry.percentage}%</div>
+                      <div className="text-[11px] text-slate-400">
+                        {entry.correctCount !== undefined
+                          ? `${entry.correctCount}✓ · ${entry.wrongCount ?? 0}✕`
+                          : `${entry.percentage}%`}
+                      </div>
                     </div>
                   </div>
                 ))}
@@ -356,6 +438,16 @@ export function DailyTestPage() {
               </div>
 
               <div className="flex flex-wrap items-center gap-2.5 text-xs">
+                <span className="inline-flex items-center gap-1 rounded-full border border-emerald-400/35 bg-emerald-500/12 px-2.5 py-1.5 font-semibold text-emerald-200">
+                  <Check className="h-3.5 w-3.5" /> Auto-saved
+                </span>
+                <button
+                  type="button"
+                  onClick={() => shareCurrentQuestion(currentQuestion, currentIdx)}
+                  className="inline-flex items-center gap-1 rounded-full border border-[#22D3EE]/40 bg-[#22D3EE]/12 px-3 py-1.5 font-semibold text-cyan-200 hover:bg-[#22D3EE]/20"
+                >
+                  <Share2 className="h-3.5 w-3.5" /> Share Q{currentIdx + 1}
+                </button>
                 <span className="inline-flex items-center gap-1 rounded-full border border-white/15 bg-white/5 px-3 py-1.5 text-slate-200">
                   <Clock className="h-3.5 w-3.5 text-[#22D3EE]" /> {elapsedSec}s
                 </span>
@@ -469,21 +561,27 @@ export function DailyTestPage() {
               Great job, <strong>{lastResult.userName}</strong>! Your score is now on the live leaderboard.
             </p>
 
-            <div className="mt-6 grid grid-cols-3 gap-3 max-w-lg mx-auto">
+            <div className="mt-6 grid grid-cols-2 sm:grid-cols-4 gap-3 max-w-2xl mx-auto">
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-                <div className="text-[11px] uppercase text-slate-400">Score</div>
+                <div className="text-[11px] uppercase text-slate-400">Net Score (+1/-1)</div>
                 <div className="mt-1 text-2xl font-extrabold text-[#22D3EE]">
                   {lastResult.score}/{lastResult.total}
                 </div>
               </div>
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-                <div className="text-[11px] uppercase text-slate-400">Accuracy</div>
+                <div className="text-[11px] uppercase text-slate-400">Correct (+1)</div>
                 <div className="mt-1 text-2xl font-extrabold text-emerald-300">
-                  {lastResult.percentage}%
+                  {lastResult.correctCount ?? 0}
                 </div>
               </div>
               <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
-                <div className="text-[11px] uppercase text-slate-400">Time</div>
+                <div className="text-[11px] uppercase text-slate-400">Wrong (-1)</div>
+                <div className="mt-1 text-2xl font-extrabold text-rose-300">
+                  {lastResult.wrongCount ?? 0}
+                </div>
+              </div>
+              <div className="rounded-2xl bg-white/5 border border-white/10 p-4">
+                <div className="text-[11px] uppercase text-slate-400">Time Taken</div>
                 <div className="mt-1 text-2xl font-extrabold text-purple-200">
                   {lastResult.timeTakenSec}s
                 </div>
@@ -497,6 +595,58 @@ export function DailyTestPage() {
             >
               View Full Leaderboard
             </button>
+          </div>
+
+          {/* Answer Key Review */}
+          <div className="glass rounded-3xl p-6 sm:p-8 border border-white/10 space-y-4">
+            <h3 className="text-xl font-bold text-white">Answer Key Review</h3>
+            <div className="space-y-3">
+              {questions.map((q, idx) => {
+                const chosen = answers[q.id];
+                const isRight = chosen === q.correctIndex;
+                const isSkipped = chosen === undefined;
+                return (
+                  <div
+                    key={q.id}
+                    className={`rounded-2xl border p-4 ${
+                      isRight
+                        ? "border-emerald-400/35 bg-emerald-500/8"
+                        : isSkipped
+                          ? "border-white/12 bg-white/[0.03]"
+                          : "border-rose-400/35 bg-rose-500/8"
+                    }`}
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <p className="text-sm font-semibold text-white">
+                        {idx + 1}. {q.question}
+                      </p>
+                      <span
+                        className={`shrink-0 rounded-full px-2.5 py-0.5 text-[11px] font-bold ${
+                          isRight
+                            ? "bg-emerald-500/20 text-emerald-200"
+                            : isSkipped
+                              ? "bg-white/10 text-slate-300"
+                              : "bg-rose-500/20 text-rose-200"
+                        }`}
+                      >
+                        {isRight ? "+1" : isSkipped ? "0" : "-1"}
+                      </span>
+                    </div>
+                    <div className="mt-2 flex flex-wrap gap-x-4 gap-y-1 text-xs">
+                      <span className="text-emerald-300 font-semibold">
+                        Correct Answer: {String.fromCharCode(65 + q.correctIndex)}. {q.options[q.correctIndex]}
+                      </span>
+                      {!isRight && !isSkipped && (
+                        <span className="text-rose-300">
+                          Your Answer: {String.fromCharCode(65 + chosen)}. {q.options[chosen]}
+                        </span>
+                      )}
+                      {isSkipped && <span className="text-slate-400">Skipped</span>}
+                    </div>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </div>
       )}

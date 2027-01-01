@@ -163,6 +163,7 @@ export interface DailyTestQuestion {
   question: string;
   options: [string, string, string, string];
   correctIndex: number;
+  explanation?: string;
 }
 
 export interface DailyTestConfig {
@@ -179,6 +180,9 @@ export interface DailyTestScore {
   userName: string;
   userEmail: string;
   score: number;
+  correctCount?: number;
+  wrongCount?: number;
+  unansweredCount?: number;
   total: number;
   percentage: number;
   timeTakenSec: number;

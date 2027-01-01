@@ -349,6 +349,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
           .map((d) => ({ id: d.id, ...(d.data() as Omit<DailyTestScore, "id">) }))
           .sort((a, b) => {
             if (b.score !== a.score) return b.score - a.score;
+            const bCorr = b.correctCount ?? b.score;
+            const aCorr = a.correctCount ?? a.score;
+            if (bCorr !== aCorr) return bCorr - aCorr;
             if (a.timeTakenSec !== b.timeTakenSec) return a.timeTakenSec - b.timeTakenSec;
             return (a.submittedAt || "").localeCompare(b.submittedAt || "");
           });
@@ -1212,6 +1215,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       setState((prev) => {
         const nextScores = [...prev.dailyTestScores, item].sort((a, b) => {
           if (b.score !== a.score) return b.score - a.score;
+          const bCorr = b.correctCount ?? b.score;
+          const aCorr = a.correctCount ?? a.score;
+          if (bCorr !== aCorr) return bCorr - aCorr;
           if (a.timeTakenSec !== b.timeTakenSec) return a.timeTakenSec - b.timeTakenSec;
           return (a.submittedAt || "").localeCompare(b.submittedAt || "");
         });
