@@ -1,6 +1,6 @@
 import React from "react";
 import { NavLink } from "react-router-dom";
-import { Briefcase, Mail, Megaphone, MessageSquareHeart } from "lucide-react";
+import { Briefcase, ClipboardCheck, Mail, Megaphone, MessageSquareHeart } from "lucide-react";
 import { useApp } from "../context/AppContext";
 
 export function AdminNavTabs() {
@@ -63,6 +63,20 @@ export function AdminNavTabs() {
       >
         <Mail className="h-4 w-4" />
         <span>Messages ({contactMessages.length})</span>
+      </NavLink>
+
+      <NavLink
+        to="/admin/daily-test"
+        className={({ isActive }) =>
+          `inline-flex items-center gap-2 rounded-full px-5 py-2 text-xs sm:text-sm font-semibold transition ${
+            isActive
+              ? "gradient-bg text-white shadow-lg"
+              : "text-slate-300 hover:text-white hover:bg-white/6"
+          }`
+        }
+      >
+        <ClipboardCheck className="h-4 w-4" />
+        <span>Daily Test</span>
       </NavLink>
     </div>
   );

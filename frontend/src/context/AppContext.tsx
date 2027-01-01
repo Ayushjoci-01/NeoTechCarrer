@@ -30,6 +30,8 @@ import type {
   SwipeHistoryItem,
   UserFeedback,
   ContactMessage,
+  DailyTestConfig,
+  DailyTestScore,
   UserSession,
 } from "../types";
 
@@ -72,6 +74,8 @@ interface PersistedState {
   feedbacks: UserFeedback[];
   contactMessages: ContactMessage[];
   feedbackPromptDismissed: boolean;
+  dailyTestConfig: DailyTestConfig | null;
+  dailyTestScores: DailyTestScore[];
 }
 
 function loadState(): PersistedState {
@@ -98,6 +102,8 @@ function loadState(): PersistedState {
         feedbacks: parsed.feedbacks ?? [],
         contactMessages: parsed.contactMessages ?? [],
         feedbackPromptDismissed: Boolean(parsed.feedbackPromptDismissed),
+        dailyTestConfig: parsed.dailyTestConfig ?? null,
+        dailyTestScores: parsed.dailyTestScores ?? [],
       };
     }
   } catch {
@@ -119,6 +125,8 @@ function loadState(): PersistedState {
     feedbacks: [],
     contactMessages: [],
     feedbackPromptDismissed: false,
+    dailyTestConfig: null,
+    dailyTestScores: [],
   };
 }
 
@@ -162,6 +170,9 @@ interface AppContextValue extends PersistedState {
   deleteFeedback: (feedbackId: string) => void;
   submitContactMessage: (name: string, email: string, message: string) => void;
   deleteContactMessage: (messageId: string) => void;
+  saveDailyTest: (config: DailyTestConfig) => void;
+  submitDailyTestScore: (entry: Omit<DailyTestScore, "id" | "submittedAt">) => DailyTestScore;
+  clearDailyTestScores: () => void;
 }
 
 const AppContext = createContext<AppContextValue | null>(null);
@@ -316,6 +327,40 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
       }
     );
     return () => unsub();
+  }, []);
+
+  // Real-time Firestore listener for Daily Test config & leaderboard scores
+  useEffect(() => {
+    const unsubTest = onSnapshot(
+      doc(db, "dailyTest", "current"),
+      (snap) => {
+        if (!snap.exists()) return;
+        const data = snap.data() as DailyTestConfig;
+        setState((prev) => ({ ...prev, dailyTestConfig: data }));
+      },
+      () => {}
+    );
+
+    const unsubScores = onSnapshot(
+      collection(db, "dailyTestScores"),
+      (snap) => {
+        if (snap.empty && snap.metadata.fromCache) return;
+        const scores = snap.docs
+          .map((d) => ({ id: d.id, ...(d.data() as Omit<DailyTestScore, "id">) }))
+          .sort((a, b) => {
+            if (b.score !== a.score) return b.score - a.score;
+            if (a.timeTakenSec !== b.timeTakenSec) return a.timeTakenSec - b.timeTakenSec;
+            return (a.submittedAt || "").localeCompare(b.submittedAt || "");
+          });
+        setState((prev) => ({ ...prev, dailyTestScores: scores }));
+      },
+      () => {}
+    );
+
+    return () => {
+      unsubTest();
+      unsubScores();
+    };
   }, []);
 
   // Real-time Firestore listener for current user's applied/saved/preferences
@@ -1137,6 +1182,60 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
     [notify]
   );
 
+  const saveDailyTest = useCallback(
+    (config: DailyTestConfig) => {
+      setState((prev) => ({ ...prev, dailyTestConfig: config }));
+      if (auth.currentUser) {
+        setDoc(doc(db, "dailyTest", "current"), config).catch((err) => {
+          console.error("[Firestore saveDailyTest error]", err);
+          notify("Saved locally, but Firestore sync failed. Check Firestore Rules.", "error");
+        });
+      }
+      notify(
+        config.published
+          ? `Daily Test published! 6-Digit PIN: ${config.testCode}`
+          : "Daily Test saved as draft.",
+        "success"
+      );
+    },
+    [notify]
+  );
+
+  const submitDailyTestScore = useCallback(
+    (entry: Omit<DailyTestScore, "id" | "submittedAt">): DailyTestScore => {
+      const id = `score-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      const item: DailyTestScore = {
+        ...entry,
+        id,
+        submittedAt: new Date().toISOString(),
+      };
+      setState((prev) => {
+        const nextScores = [...prev.dailyTestScores, item].sort((a, b) => {
+          if (b.score !== a.score) return b.score - a.score;
+          if (a.timeTakenSec !== b.timeTakenSec) return a.timeTakenSec - b.timeTakenSec;
+          return (a.submittedAt || "").localeCompare(b.submittedAt || "");
+        });
+        return { ...prev, dailyTestScores: nextScores };
+      });
+      const { id: _ignore, ...data } = item;
+      setDoc(doc(db, "dailyTestScores", id), data).catch(() => {});
+      notify(`Test submitted! Score: ${item.score}/${item.total}`, "success");
+      return item;
+    },
+    [notify]
+  );
+
+  const clearDailyTestScores = useCallback(() => {
+    const ids = state.dailyTestScores.map((s) => s.id);
+    setState((prev) => ({ ...prev, dailyTestScores: [] }));
+    if (auth.currentUser) {
+      ids.forEach((id) => {
+        deleteDoc(doc(db, "dailyTestScores", id)).catch(() => {});
+      });
+    }
+    notify("Leaderboard cleared");
+  }, [state.dailyTestScores, notify]);
+
   const deleteAccount = useCallback(async () => {
     const fbUser = auth.currentUser;
     const uid = state.user?.id || fbUser?.uid;
@@ -1202,6 +1301,9 @@ export function AppProvider({ children }: { children: React.ReactNode }) {
         deleteFeedback,
         submitContactMessage,
         deleteContactMessage,
+        saveDailyTest,
+        submitDailyTestScore,
+        clearDailyTestScores,
       }}
     >
       {children}

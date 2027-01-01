@@ -28,6 +28,12 @@ const AdminFeedbackPage = lazy(() =>
 const AdminMessagesPage = lazy(() =>
   import("./pages/AdminMessagesPage").then((m) => ({ default: m.AdminMessagesPage }))
 );
+const AdminDailyTestPage = lazy(() =>
+  import("./pages/AdminDailyTestPage").then((m) => ({ default: m.AdminDailyTestPage }))
+);
+const DailyTestPage = lazy(() =>
+  import("./pages/DailyTestPage").then((m) => ({ default: m.DailyTestPage }))
+);
 const RecruiterDashboardPage = lazy(() =>
   import("./pages/RecruiterDashboardPage").then((m) => ({ default: m.RecruiterDashboardPage }))
 );
@@ -177,12 +183,21 @@ function AnimatedRoutes() {
               </RecruiterRoute>
             }
           />
+          <Route
+            path="/admin/daily-test"
+            element={
+              <RecruiterRoute>
+                <AdminDailyTestPage />
+              </RecruiterRoute>
+            }
+          />
           <Route path="/dashboard/recruiter" element={<Navigate to="/admin" replace />} />
           <Route path="/dashboard/seeker" element={<AuthRoute requireProfile><JobSeekerDashboardPage /></AuthRoute>} />
           <Route path="/saved" element={<AuthRoute requireProfile><SavedJobsPage /></AuthRoute>} />
           <Route path="/about" element={<AboutPage />} />
           <Route path="/contact" element={<ContactPage />} />
           <Route path="/news" element={<IndustryNewsPage />} />
+          <Route path="/daily-test" element={<DailyTestPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
     </Suspense>

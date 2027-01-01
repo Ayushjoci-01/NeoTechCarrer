@@ -3,6 +3,7 @@ import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Bookmark,
   Briefcase,
+  ClipboardCheck,
   Flame,
   LayoutDashboard,
   LogOut,
@@ -20,6 +21,7 @@ const NAV_ITEMS = [
   { to: "/", label: "Home" },
   { to: "/jobs", label: "Find Jobs", icon: Flame },
   { to: "/saved", label: "Saved", icon: Bookmark },
+  { to: "/daily-test", label: "Daily Test", icon: ClipboardCheck },
   { to: "/news", label: "Industry News", icon: Newspaper },
   { to: "/about", label: "About" },
   { to: "/contact", label: "Contact" },

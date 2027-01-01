@@ -158,6 +158,35 @@ export interface ContactMessage {
   createdAt: string;
 }
 
+export interface DailyTestQuestion {
+  id: string;
+  question: string;
+  options: [string, string, string, string];
+  correctIndex: number;
+}
+
+export interface DailyTestConfig {
+  title: string;
+  testCode: string; // 6-digit PIN
+  questions: DailyTestQuestion[];
+  published: boolean;
+  updatedAt: string;
+}
+
+export interface DailyTestScore {
+  id: string;
+  userId?: string;
+  userName: string;
+  userEmail: string;
+  score: number;
+  total: number;
+  percentage: number;
+  timeTakenSec: number;
+  tabSwitches: number;
+  testCode: string;
+  submittedAt: string;
+}
+
 export interface AppNotification {
   id: string;
   message: string;

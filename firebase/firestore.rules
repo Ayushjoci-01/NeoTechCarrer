@@ -31,6 +31,19 @@ service cloud.firestore {
         && request.auth.token.email == 'joshiayushjoshi12@gmail.com';
     }
 
+    // Daily Test config & scores (public read; admin writes test; anyone can submit score)
+    match /dailyTest/{docId} {
+      allow read: if true;
+      allow create, update, delete: if request.auth != null
+        && request.auth.token.email == 'joshiayushjoshi12@gmail.com';
+    }
+
+    match /dailyTestScores/{scoreId} {
+      allow read, create: if true;
+      allow delete: if request.auth != null
+        && request.auth.token.email == 'joshiayushjoshi12@gmail.com';
+    }
+
     // Users can only read/write their own profile, swipes, saved jobs & applications
     match /users/{userId} {
       allow read, write: if request.auth != null && request.auth.uid == userId;
