@@ -400,6 +400,31 @@ export function AdminDailyTestPage() {
                 })}
               </div>
 
+              <div className="rounded-xl border border-emerald-400/25 bg-emerald-500/8 p-3 flex flex-wrap items-center justify-between gap-3">
+                <span className="text-xs font-bold text-emerald-200">
+                  Select Correct Answer:
+                </span>
+                <div className="flex flex-wrap items-center gap-2">
+                  {([0, 1, 2, 3] as const).map((optIdx) => {
+                    const active = q.correctIndex === optIdx;
+                    return (
+                      <button
+                        key={optIdx}
+                        type="button"
+                        onClick={() => updateCorrectIndex(qIdx, optIdx)}
+                        className={`rounded-full px-3.5 py-1 text-xs font-bold border transition ${
+                          active
+                            ? "border-emerald-400 bg-emerald-500 text-slate-950 shadow"
+                            : "border-white/15 bg-white/5 text-slate-300 hover:bg-white/10"
+                        }`}
+                      >
+                        Option {String.fromCharCode(65 + optIdx)} {active ? "✓" : ""}
+                      </button>
+                    );
+                  })}
+                </div>
+              </div>
+
               <div className="flex flex-wrap items-center justify-between gap-3 pt-2 border-t border-white/10">
                 <button
                   type="button"
